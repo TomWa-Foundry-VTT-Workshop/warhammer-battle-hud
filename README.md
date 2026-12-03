@@ -41,7 +41,7 @@ Systems without hand rules (The Old World, Wrath & Glory, Soulbound, and Imperiu
 
 Each player picks the look in the settings ("HUD colour scheme"): **Like the character sheet**, **Dark (classic)**, or **System default** – dark in WFRP (4e and 5e), like the sheet in the other systems. The switch applies at once.
 
-Like the character sheet, the HUD takes the sheet's background, buttons, active tab, list headers and fonts. WFRP: parchment, dark red active tab and navy tabs. The Old World: parchment with tow-blue buttons and brown list headers. Imperium Maledictum: dark teal with orange. Wrath & Glory: light paper with black buttons and Imperial red. Soulbound: light paper with Azyr-blue header bands and Sigmar gold. The dark variant is the classic translucent HUD in each system's colours (dark brown and red in WFRP). Every system sets the same set of colour tokens, so the layout and behaviour stay identical. The party frames follow the same colours, and their look can be switched to Parchment or Imperium in the settings.
+Like the character sheet, the HUD takes the sheet's background, buttons, active tab, list headers and fonts. WFRP: parchment, dark red active tab and navy tabs. The Old World: parchment with tow-blue buttons and brown list headers. Imperium Maledictum: dark teal with orange. Wrath & Glory: light paper with black buttons and Imperial red. Soulbound: light paper with Azyr-blue header bands and Sigmar gold. The dark variant is the classic translucent HUD in each system's colours (dark brown and red in WFRP). Every system sets the same set of colour tokens, so the layout and behaviour stay identical. The party frames follow the same colour scheme ("Like the HUD"), and can be switched to Parchment or Imperium in the settings.
 
 ## ⚡ Advantage (WFRP)
 
@@ -69,11 +69,12 @@ The WFRP system can run on the 4th edition rules (the default) or the 5th editio
 
 ## 🖼️ Party frames
 
-The frames are hidden at first: turn them on with the party frames button in the token controls (or in the settings). In Party mode they show the characters of the players who are logged in right now (a player's assigned character, or the characters they own); players who log out drop off. Portrait, health, the system's resources and conditions for each character. **Click** targets the token, **double-click** goes to it, **right-click** opens the sheet. The header switches between Party, Combat and Selected tokens, collapses the frames and moves them when dragged.
+The frames are hidden at first: turn them on with the party frames button in the token controls (or in the settings). In Party mode they show the characters of the players who are logged in right now (a player's assigned character, or the characters they own); players who log out drop off. Portrait, health, the system's resources and conditions for each character, with Advantage (or Momentum) as a badge next to the name. Bars work the same in every system: their length shows what is left, the numbers are the system's own, and each bar is labelled. The character acting now has a gold stripe and arrow, your target a red crosshair on the portrait, and a character who is down a grey portrait with a skull. Combat mode follows the initiative order. **Click** (or **Enter**) targets the token, **double-click** goes to it, **right-click** opens the sheet. The header tabs switch between Party, Combat and Selected tokens; drag the header to move the frames. Long lists scroll.
 
-* **Choose characters** (the person icon in the header): a list of the mode's characters where you tick who is shown. In Party mode you can also add a player character that isn't assigned to anyone. The number next to the icon says how many are hidden. The choice is yours and follows you to any computer.
-* **×** on a frame (on hover) hides that one character.
-* **Hide the frames** (the eye in the header) hides the whole panel. Bring it back with the party frames button in the token controls, an optional keybinding (set it in Configure Controls) or in the module settings.
+* **Choose characters** (the person icon in the header): a list of the mode's characters where you tick who is shown. In Party mode you can also add a player character that isn't assigned to anyone. The number on the icon says how many are hidden. The choice is yours and follows you to any computer.
+* **Hide this character** (the eye on a frame, on hover or keyboard focus) hides that one character.
+* **?** in the header lists the clicks; **˄** collapses the frames.
+* **Hide the frames** (the × in the header) hides the whole panel. Bring it back with the party frames button in the token controls, an optional keybinding (set it in Configure Controls) or in the module settings.
 
 ## 🎯 Token HUD
 

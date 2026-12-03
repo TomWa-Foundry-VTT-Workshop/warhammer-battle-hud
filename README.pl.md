@@ -41,7 +41,7 @@ Systemy bez zasad rąk (The Old World, Wrath & Glory, Soulbound oraz BN-i Imperi
 
 Każdy gracz wybiera wygląd w ustawieniach („Kolorystyka HUD-a”): **Jak karta postaci**, **Ciemna (klasyczna)** albo **Domyślna systemu** – ciemna w WFRP (4e i 5e), jak karta w pozostałych systemach. Zmiana działa od razu.
 
-W wariancie jak karta postaci HUD bierze z karty tło, przyciski, aktywną zakładkę, nagłówki list i czcionki. WFRP: pergamin, ciemnoczerwona aktywna zakładka i granatowe zakładki. The Old World: pergamin z granatowymi przyciskami i brązowymi nagłówkami list. Imperium Maledictum: ciemny turkus z pomarańczem. Wrath & Glory: jasny papier z czarnymi przyciskami i imperialną czerwienią. Soulbound: jasny papier z granatowymi paskami nagłówków Azyru i złotem Sigmara. Wariant ciemny to klasyczny półprzezroczysty HUD w kolorach systemu (w WFRP ciemny brąz i czerwień). Każdy system ustawia ten sam zestaw zmiennych kolorów, więc układ i działanie są wszędzie takie same. Ramki drużyny mają te same kolory, a ich wygląd można w ustawieniach przełączyć na Pergamin albo Imperium.
+W wariancie jak karta postaci HUD bierze z karty tło, przyciski, aktywną zakładkę, nagłówki list i czcionki. WFRP: pergamin, ciemnoczerwona aktywna zakładka i granatowe zakładki. The Old World: pergamin z granatowymi przyciskami i brązowymi nagłówkami list. Imperium Maledictum: ciemny turkus z pomarańczem. Wrath & Glory: jasny papier z czarnymi przyciskami i imperialną czerwienią. Soulbound: jasny papier z granatowymi paskami nagłówków Azyru i złotem Sigmara. Wariant ciemny to klasyczny półprzezroczysty HUD w kolorach systemu (w WFRP ciemny brąz i czerwień). Każdy system ustawia ten sam zestaw zmiennych kolorów, więc układ i działanie są wszędzie takie same. Ramki drużyny idą za tą samą kolorystyką („Jak HUD”), a w ustawieniach można je przełączyć na Pergamin albo Imperium.
 
 ## ⚡ Przewaga (WFRP)
 
@@ -70,11 +70,12 @@ System WFRP działa na zasadach 4. edycji (domyślnie) albo 5. edycji (Edition M
 
 ## 🖼️ Ramki drużyny
 
-Na starcie ramki są ukryte: włączysz je przyciskiem ramek drużyny w narzędziach tokenów (albo w ustawieniach). W trybie Drużyny pokazują postacie graczy, którzy są teraz zalogowani (przypisaną postać gracza albo postacie, których jest właścicielem); gracze, którzy się wylogują, znikają. Portret, zdrowie, zasoby systemu i stany każdej postaci. **Klik** wskazuje cel, **podwójny klik** przechodzi do tokena, **prawy klik** otwiera kartę. Nagłówek przełącza Drużynę, Walkę i Zaznaczone tokeny, zwija ramki i przesuwa je po przeciągnięciu.
+Na starcie ramki są ukryte: włączysz je przyciskiem ramek drużyny w narzędziach tokenów (albo w ustawieniach). W trybie Drużyny pokazują postacie graczy, którzy są teraz zalogowani (przypisaną postać gracza albo postacie, których jest właścicielem); gracze, którzy się wylogują, znikają. Portret, zdrowie, zasoby systemu i stany każdej postaci, a Przewaga (albo Impet) jako odznaka przy imieniu. Paski działają tak samo w każdym systemie: długość pokazuje, ile zostało, liczby są takie jak w systemie, a każdy pasek ma podpis. Postać, która teraz działa, ma złoty pasek i strzałkę, Twój cel czerwony celownik na portrecie, a postać, która padła, szary portret z czaszką. Tryb Walki idzie według inicjatywy. **Klik** (albo **Enter**) wskazuje cel, **podwójny klik** przechodzi do tokena, **prawy klik** otwiera kartę. Zakładki w nagłówku przełączają Drużynę, Walkę i Zaznaczone tokeny; ramki przesuwa się, przeciągając nagłówek. Długa lista się przewija.
 
-* **Wybierz postacie** (ikona postaci w nagłówku): okno z listą postaci trybu, w którym zaznaczasz, kogo widać. W trybie Drużyny możesz też dodać postać gracza, która nie jest nikomu przypisana. Liczba przy ikonie mówi, ile postaci ukryto. Wybór należy do Ciebie i działa na każdym Twoim komputerze.
-* **×** na ramce (po najechaniu) ukrywa tę jedną postać.
-* **Ukryj ramki** (oko w nagłówku) chowa cały panel. Wraca przyciskiem ramek w narzędziach tokenów, opcjonalnym skrótem klawiszowym (do ustawienia w Konfiguracji sterowania) albo w ustawieniach modułu.
+* **Wybierz postacie** (ikona postaci w nagłówku): okno z listą postaci trybu, w którym zaznaczasz, kogo widać. W trybie Drużyny możesz też dodać postać gracza, która nie jest nikomu przypisana. Liczba na ikonie mówi, ile postaci ukryto. Wybór należy do Ciebie i działa na każdym Twoim komputerze.
+* **Ukryj tę postać** (oko na ramce, po najechaniu albo z klawiatury) ukrywa tę jedną postać.
+* **?** w nagłówku podpowiada kliknięcia, **˄** zwija ramki.
+* **Ukryj ramki** (× w nagłówku) chowa cały panel. Wraca przyciskiem ramek w narzędziach tokenów, opcjonalnym skrótem klawiszowym (do ustawienia w Konfiguracji sterowania) albo w ustawieniach modułu.
 
 ## 🎯 Token HUD
 

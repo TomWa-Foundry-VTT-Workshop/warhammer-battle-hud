@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- Party frames redesigned. One panel in the HUD's colour scheme of the system (the "Like the HUD" look, the default), with its fonts and texture; Parchment and Imperium stay as options.
+- Bars mean the same in every system: their length shows what is left (Imperium Maledictum, Wrath & Glory and Soulbound Wounds no longer fill up as damage grows), each bar has a label, and the text is larger with better contrast.
+- The character acting now has a gold stripe and arrow, the target a red crosshair on the portrait, and a character who is down a grey portrait with a skull. Advantage (or Momentum) is a badge next to the name; overloaded Encumbrance shows in red.
+- Header tabs for Party, Combat and Selected tokens instead of cycling, a **?** with the clicks, and the hide button set apart from collapse. Combat mode follows the initiative order. Long lists scroll. Frames can be targeted with Enter and the per-character hide button works from the keyboard.
+- The Old World: treating a wound refreshes the frames.
+
 ## 0.8.9
 - WFRP 4th edition: your own Advantage actions. The GM defines them in the new settings window "Customize the HUD" (name, cost, description and an optional macro). They show up in the Advantage tab after the system's actions. A click takes the cost from Advantage, posts the action to chat and runs the macro for the player who clicked. Nothing is spent when the macro is missing, the player cannot run it or a player can edit it.
 
