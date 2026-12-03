@@ -70,10 +70,12 @@ describe("adaptery", () => {
   });
   it("WFRP: Rany i zasoby", () => {
     const actor = { system: { status: { wounds: { value: 7, max: 12 }, fortune: { value: 2 }, resolve: { value: 1 }, advantage: { value: 3 }, corruption: { value: 1, max: 6 }, encumbrance: { current: "2.50", max: 8 } } } };
-    expect(ADAPTERS.wfrp4e.bars(actor)).toEqual([{ key: "wounds", kind: "health", value: 7, max: 12 }]);
+    expect(ADAPTERS.wfrp4e.bars(actor)).toEqual([{ key: "wounds", kind: "health", vital: true, value: 7, max: 12 }]);
     const stats = ADAPTERS.wfrp4e.stats(actor);
     expect(stats.map((s) => s.key)).toEqual(["advantage", "fortune", "resolve", "corruption", "encumbrance"]);
     expect(stats.at(-1)).toMatchObject({ value: 2.5, max: 8 });
+    const heavy = { system: { status: { encumbrance: { current: 8.03, max: 7 } } } };
+    expect(ADAPTERS.wfrp4e.stats(heavy).at(-1)).toMatchObject({ value: 8, max: 7, warn: true });
   });
   it("The Old World: Rany jako liczba przedmiotów", () => {
     const actor = { itemTypes: { wound: [{}, {}] }, system: { fate: { current: 1, max: 3 }, resilience: { value: 4 } } };
@@ -83,6 +85,9 @@ describe("adaptery", () => {
   it("Soulbound: Wytrzymałość maleje, Rany rosną", () => {
     const actor = { system: { combat: { health: { toughness: { value: 5, max: 9 }, wounds: { value: 1, max: 4 } }, mettle: { value: 2, max: 3 } } } };
     expect(ADAPTERS["age-of-sigmar-soulbound"].bars(actor).map((b) => b.kind)).toEqual(["health", "damage", "resource"]);
+    // Wytrzymałość na zero nie znaczy, że postać padła – dopiero Rany
+    expect(ADAPTERS["age-of-sigmar-soulbound"].bars(actor).map((b) => Boolean(b.vital))).toEqual([false, true, false]);
+    expect(ADAPTERS["wrath-and-glory"].bars({ system: { combat: { wounds: { value: 1, max: 5 }, shock: { value: 0, max: 4 } } } }).map((b) => Boolean(b.vital))).toEqual([true, false]);
   });
 });
 

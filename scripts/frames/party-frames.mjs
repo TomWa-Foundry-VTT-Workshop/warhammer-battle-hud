@@ -76,12 +76,13 @@ export class PartyFrames extends HandlebarsApplicationMixin(ApplicationV2) {
     const token = actor.getActiveTokens?.()[0];
     const bars = adapter.bars(actor).map((bar) => ({
       ...barView(bar),
+      vital: Boolean(bar.vital),
       label: t(`Stat.${bar.key}`),
       short: t(`Short.${bar.key}`),
       text: full ? `${bar.value}/${bar.max}` : ""
     }));
     const stats = full ? adapter.stats(actor).map((stat) => ({ ...stat, label: t(`Stat.${stat.key}`) })) : [];
-    const down = bars.some((bar) => bar.empty) || DOWN_STATUSES.some((id) => actor.statuses?.has?.(id));
+    const down = bars.some((bar) => bar.vital && bar.empty) || DOWN_STATUSES.some((id) => actor.statuses?.has?.(id));
     return {
       uuid: actor.uuid,
       name: actor.name,

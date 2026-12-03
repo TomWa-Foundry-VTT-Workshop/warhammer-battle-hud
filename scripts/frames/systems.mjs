@@ -1,6 +1,7 @@
 /**
  * Co ramki pokazują w każdym systemie. Nowy system to jeden wpis poniżej.
- * bars: paski ({ key, kind, value, max }), stats: małe liczby ({ key, icon, value, max }).
+ * bars: paski ({ key, kind, value, max, vital }), stats: małe liczby ({ key, icon, value, max }).
+ * `vital` oznacza pasek, którego wyczerpanie znaczy, że postać padła (Rany); Wytrzymałość czy Szok tego nie znaczą.
  * Brakujące dane pomijamy, bo wrogowie i stworzenia często mają tylko część pól.
  */
 
@@ -12,7 +13,7 @@ const pool = (data) => ({ value: data?.value, max: data?.max });
 export const ADAPTERS = {
   wfrp4e: {
     partyTypes: ["character"],
-    bars: (a) => present([{ key: "wounds", kind: "health", ...pool(a.system.status?.wounds) }]),
+    bars: (a) => present([{ key: "wounds", kind: "health", vital: true, ...pool(a.system.status?.wounds) }]),
     stats: (a) => {
       const s = a.system.status ?? {};
       return present([
@@ -21,7 +22,8 @@ export const ADAPTERS = {
         { key: "fortune", icon: "fa-clover", value: s.fortune?.value },
         { key: "resolve", icon: "fa-shield-heart", value: s.resolve?.value },
         { key: "corruption", icon: "fa-disease", ...pool(s.corruption) },
-        { key: "encumbrance", icon: "fa-weight-hanging", value: s.encumbrance?.current === undefined ? undefined : Number(s.encumbrance.current), max: s.encumbrance?.max, warn: Number(s.encumbrance?.current) > Number(s.encumbrance?.max) }
+        // System liczy Obciążenie z ułamkami (np. 8.03); pokazujemy jedno miejsce po przecinku, bez zbędnych zer
+        { key: "encumbrance", icon: "fa-weight-hanging", value: s.encumbrance?.current === undefined ? undefined : Math.round(Number(s.encumbrance.current) * 10) / 10, max: s.encumbrance?.max, warn: Number(s.encumbrance?.current) > Number(s.encumbrance?.max) }
       ]);
     }
   },
@@ -43,7 +45,7 @@ export const ADAPTERS = {
 
   impmal: {
     partyTypes: ["character"],
-    bars: (a) => present([{ key: "wounds", kind: "damage", ...pool(a.system.combat?.wounds) }]),
+    bars: (a) => present([{ key: "wounds", kind: "damage", vital: true, ...pool(a.system.combat?.wounds) }]),
     stats: (a) => present([
       { key: "criticals", icon: "fa-heart-crack", ...pool(a.system.combat?.criticals) },
       { key: "fate", icon: "fa-clover", ...pool(a.system.fate) },
@@ -54,7 +56,7 @@ export const ADAPTERS = {
   "wrath-and-glory": {
     partyTypes: ["agent"],
     bars: (a) => present([
-      { key: "wounds", kind: "damage", ...pool(a.system.combat?.wounds) },
+      { key: "wounds", kind: "damage", vital: true, ...pool(a.system.combat?.wounds) },
       { key: "shock", kind: "damage", ...pool(a.system.combat?.shock) }
     ]),
     stats: (a) => present([
@@ -67,7 +69,7 @@ export const ADAPTERS = {
     partyTypes: ["player"],
     bars: (a) => present([
       { key: "toughness", kind: "health", ...pool(a.system.combat?.health?.toughness) },
-      { key: "wounds", kind: "damage", ...pool(a.system.combat?.health?.wounds) },
+      { key: "wounds", kind: "damage", vital: true, ...pool(a.system.combat?.health?.wounds) },
       { key: "mettle", kind: "resource", ...pool(a.system.combat?.mettle) }
     ]),
     stats: () => []
