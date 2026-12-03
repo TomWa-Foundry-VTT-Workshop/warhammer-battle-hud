@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.0
 - Party frames redesigned. One panel in the HUD's colour scheme of the system (the "Like the HUD" look, the default), with its fonts and texture; Parchment and Imperium stay as options.
 - Bars mean the same in every system: their length shows what is left (Imperium Maledictum, Wrath & Glory and Soulbound Wounds no longer fill up as damage grows), each bar has a label, and the text is larger with better contrast.
 - The character acting now has a gold stripe and arrow, the target a red crosshair on the portrait, and a character who is down a grey portrait with a skull. Advantage (or Momentum) is a badge next to the name; overloaded Encumbrance shows in red.
