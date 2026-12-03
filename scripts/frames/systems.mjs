@@ -20,8 +20,8 @@ export const ADAPTERS = {
         is5e() ? { key: "momentum", icon: "fa-angles-right", value: s.momentum ? "✓" : undefined } : { key: "advantage", icon: "fa-angles-up", value: s.advantage?.value },
         { key: "fortune", icon: "fa-clover", value: s.fortune?.value },
         { key: "resolve", icon: "fa-shield-heart", value: s.resolve?.value },
-        { key: "corruption", icon: "fa-skull", ...pool(s.corruption) },
-        { key: "encumbrance", icon: "fa-weight-hanging", value: s.encumbrance?.current === undefined ? undefined : Number(s.encumbrance.current), max: s.encumbrance?.max }
+        { key: "corruption", icon: "fa-disease", ...pool(s.corruption) },
+        { key: "encumbrance", icon: "fa-weight-hanging", value: s.encumbrance?.current === undefined ? undefined : Number(s.encumbrance.current), max: s.encumbrance?.max, warn: Number(s.encumbrance?.current) > Number(s.encumbrance?.max) }
       ]);
     }
   },
@@ -45,9 +45,9 @@ export const ADAPTERS = {
     partyTypes: ["character"],
     bars: (a) => present([{ key: "wounds", kind: "damage", ...pool(a.system.combat?.wounds) }]),
     stats: (a) => present([
-      { key: "criticals", icon: "fa-droplet", ...pool(a.system.combat?.criticals) },
+      { key: "criticals", icon: "fa-heart-crack", ...pool(a.system.combat?.criticals) },
       { key: "fate", icon: "fa-clover", ...pool(a.system.fate) },
-      { key: "corruption", icon: "fa-skull", ...pool(a.system.corruption) }
+      { key: "corruption", icon: "fa-disease", ...pool(a.system.corruption) }
     ])
   },
 
@@ -59,7 +59,7 @@ export const ADAPTERS = {
     ]),
     stats: (a) => present([
       { key: "wrath", icon: "fa-fire", value: a.system.resources?.wrath },
-      { key: "corruption", icon: "fa-skull", value: a.system.corruption?.current }
+      { key: "corruption", icon: "fa-disease", value: a.system.corruption?.current }
     ])
   },
 

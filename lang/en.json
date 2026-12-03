@@ -115,7 +115,7 @@
   "WHFRAMES": {
     "Title": "TomWa Warhammer HUD",
     "Empty": "No characters to show.",
-    "Hint": "Click: target. Double-click: go to the token. Right-click: open the sheet.",
+    "Hint": "Drag the header to move. Click or Enter: target. Double-click: go to the token. Right-click: open the sheet. Bars show what is left.",
     "ChangeMode": "Change which characters are shown",
     "Collapse": "Collapse or expand",
     "NoToken": "{name} has no token on this scene.",
@@ -124,8 +124,13 @@
       "combat": "Combat",
       "selected": "Selected tokens"
     },
+    "ModeShort": {
+      "party": "Party",
+      "combat": "Combat",
+      "selected": "Selected"
+    },
     "Skin": {
-      "system": "System colours",
+      "system": "Like the HUD",
       "parchment": "Parchment",
       "imperium": "Imperium"
     },
@@ -151,7 +156,7 @@
       "ShowFramesName": "Show the party frames",
       "ShowFramesHint": "For this user only. Off by default: turn them on here or with the party frames button in the token controls.",
       "SkinName": "Appearance",
-      "SkinHint": "For this user only.",
+      "SkinHint": "For this user only. \"Like the HUD\" follows the HUD colour scheme of the game system.",
       "PlayersSeeAllName": "Players see everyone's details",
       "PlayersSeeAllHint": "When off, players see only the health bars of characters they do not own, without numbers, resources or conditions."
     },
@@ -163,7 +168,17 @@
       "Button": "Choose characters",
       "Title": "Characters in the party frames",
       "Hint": "Ticked characters are shown in the frames for the current mode. Only you see this choice.",
-      "Save": "Save"
+      "Save": "Save",
+      "ButtonHidden": "Choose characters ({count} hidden)"
+    },
+    "Turn": "Acting now",
+    "Targeted": "Your target",
+    "Short": {
+      "wounds": "Wounds",
+      "shock": "Shock",
+      "toughness": "Tough",
+      "mettle": "Mettle",
+      "fate": "Fate"
     }
   },
   "WFRP4E_HUD": {

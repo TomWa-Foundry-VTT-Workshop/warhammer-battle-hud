@@ -44,6 +44,18 @@ export function tone(kind, pct) {
   return remaining <= 50 ? "hurt" : "healthy";
 }
 
+/**
+ * Widok paska – ta sama zasada we wszystkich systemach: długość pokazuje, ile zostało.
+ * `health` (np. Rany w WFRP) wypełnia się wartością, `damage` (otrzymane Rany w IM, W&G, Soulbound)
+ * tym, co do maksimum zostało, `resource` wartością w kolorze systemu. Liczby zostają takie jak w systemie.
+ * `empty` znaczy, że zdrowia nie zostało nic (postać padła).
+ */
+export function barView({ kind, value, max }) {
+  const taken = percent(value, max);
+  const fill = kind === "damage" ? (max > 0 ? 100 - taken : 0) : taken;
+  return { fill, tone: tone(kind, taken), empty: kind !== "resource" && max > 0 && fill === 0 };
+}
+
 /** Zapisana pozycja, przesunięta tak, by ramki nie uciekły poza ekran. */
 export function clampPosition({ left, top }, width, height, viewportWidth, viewportHeight) {
   return {

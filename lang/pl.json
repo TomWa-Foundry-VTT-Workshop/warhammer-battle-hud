@@ -115,7 +115,7 @@
   "WHFRAMES": {
     "Title": "TomWa Warhammer HUD",
     "Empty": "Brak postaci do pokazania.",
-    "Hint": "Klik: cel. Podwójny klik: przejście do tokena. Prawy klik: karta postaci.",
+    "Hint": "Przeciągnij za nagłówek, żeby przesunąć. Klik albo Enter: cel. Podwójny klik: przejście do tokena. Prawy klik: karta postaci. Paski pokazują, ile zostało.",
     "ChangeMode": "Zmień, które postacie są pokazywane",
     "Collapse": "Zwiń lub rozwiń",
     "NoToken": "{name} nie ma tokena na tej scenie.",
@@ -124,8 +124,13 @@
       "combat": "Walka",
       "selected": "Zaznaczone tokeny"
     },
+    "ModeShort": {
+      "party": "Drużyna",
+      "combat": "Walka",
+      "selected": "Wybrane"
+    },
     "Skin": {
-      "system": "Kolory systemu",
+      "system": "Jak HUD",
       "parchment": "Pergamin",
       "imperium": "Imperium"
     },
@@ -151,7 +156,7 @@
       "ShowFramesName": "Pokazuj ramki drużyny",
       "ShowFramesHint": "Tylko dla tego użytkownika. Domyślnie wyłączone: włączysz je tutaj albo przyciskiem ramek drużyny w narzędziach tokenów.",
       "SkinName": "Wygląd",
-      "SkinHint": "Tylko dla tego użytkownika.",
+      "SkinHint": "Tylko dla tego użytkownika. „Jak HUD” idzie za kolorystyką HUD-a w danym systemie.",
       "PlayersSeeAllName": "Gracze widzą szczegóły wszystkich postaci",
       "PlayersSeeAllHint": "Gdy wyłączone, przy cudzych postaciach gracze widzą tylko paski zdrowia, bez liczb, zasobów i stanów."
     },
@@ -163,7 +168,17 @@
       "Button": "Wybierz postacie",
       "Title": "Postacie w ramkach drużyny",
       "Hint": "Zaznaczone postacie są widoczne w ramkach w bieżącym trybie. Ten wybór widzisz tylko Ty.",
-      "Save": "Zapisz"
+      "Save": "Zapisz",
+      "ButtonHidden": "Wybierz postacie (ukryte: {count})"
+    },
+    "Turn": "Teraz działa",
+    "Targeted": "Twój cel",
+    "Short": {
+      "wounds": "Rany",
+      "shock": "Szok",
+      "toughness": "Wytrz.",
+      "mettle": "Hart",
+      "fate": "Los"
     }
   },
   "WFRP4E_HUD": {

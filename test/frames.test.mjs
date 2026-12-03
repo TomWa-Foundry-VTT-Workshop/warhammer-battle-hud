@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyChoice, candidateActors, clampPosition, MODES, nextMode, percent, pickActors, tone } from "../scripts/frames/frames-data.mjs";
+import { applyChoice, barView, candidateActors, clampPosition, MODES, nextMode, percent, pickActors, tone } from "../scripts/frames/frames-data.mjs";
 import { ADAPTERS, adapterFor } from "../scripts/frames/systems.mjs";
 
 describe("wybór postaci", () => {
@@ -41,6 +41,15 @@ describe("paski i położenie", () => {
     expect([tone("health", 100), tone("health", 40), tone("health", 20)]).toEqual(["healthy", "hurt", "critical"]);
     expect([tone("damage", 0), tone("damage", 60), tone("damage", 80)]).toEqual(["healthy", "hurt", "critical"]);
     expect(tone("resource", 0)).toBe("resource");
+  });
+  it("pasek zawsze pokazuje, ile zostało: zdrowie wartością, obrażenia resztą do maksimum", () => {
+    expect(barView({ kind: "health", value: 14, max: 14 })).toEqual({ fill: 100, tone: "healthy", empty: false });
+    expect(barView({ kind: "damage", value: 3, max: 14 })).toMatchObject({ fill: 79, tone: "healthy" });
+    expect(barView({ kind: "damage", value: 12, max: 13 })).toMatchObject({ fill: 8, tone: "critical" });
+    expect(barView({ kind: "resource", value: 0, max: 2 })).toEqual({ fill: 0, tone: "resource", empty: false });
+  });
+  it("padł: zdrowie na zero albo obrażenia na maksimum, bez maksimum nie", () => {
+    expect([barView({ kind: "health", value: 0, max: 11 }).empty, barView({ kind: "damage", value: 4, max: 4 }).empty, barView({ kind: "damage", value: 0, max: 0 }).empty]).toEqual([true, true, false]);
   });
   it("pozycja nie ucieka poza ekran", () => {
     expect(clampPosition({ left: 5000, top: -20 }, 200, 300, 1000, 800)).toEqual({ left: 800, top: 0 });

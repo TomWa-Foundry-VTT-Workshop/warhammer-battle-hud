@@ -1,38 +1,54 @@
 <div class="whf-root whf-skin-{{skin}}">
   <header class="whf-header">
-    <i class="fa-solid fa-grip-vertical" inert></i>
-    <button type="button" class="whf-mode" data-action="cycleMode" data-tooltip="{{localize 'WHFRAMES.ChangeMode'}}">{{modeLabel}}</button>
-    <button type="button" class="whf-choose-button" data-action="chooseActors" data-tooltip="{{localize 'WHFRAMES.Choose.Button'}}" aria-label="{{localize 'WHFRAMES.Choose.Button'}}"><i class="fa-solid fa-user-gear" inert></i>{{#if hiddenCount}}<b>{{hiddenCount}}</b>{{/if}}</button>
-    <button type="button" data-action="toggleCollapse" data-tooltip="{{localize 'WHFRAMES.Collapse'}}" aria-label="{{localize 'WHFRAMES.Collapse'}}"><i class="fa-solid {{#if collapsed}}fa-chevron-down{{else}}fa-chevron-up{{/if}}"></i></button>
-    <button type="button" data-action="hideFrames" data-tooltip="{{localize 'WHFRAMES.Hide'}}" aria-label="{{localize 'WHFRAMES.Hide'}}"><i class="fa-solid fa-eye-slash" inert></i></button>
+    <nav class="whf-modes" aria-label="{{localize 'WHFRAMES.ChangeMode'}}">
+      {{#each modes}}
+        <button type="button" class="{{#if active}}active{{/if}}" data-action="setMode" data-mode="{{id}}" data-tooltip="{{label}}" aria-label="{{label}}" aria-pressed="{{#if active}}true{{else}}false{{/if}}"><i class="fa-solid {{icon}}" inert></i>{{#if active}}<span>{{short}}</span>{{/if}}</button>
+      {{/each}}
+    </nav>
+    <span class="whf-spacer"></span>
+    <button type="button" class="whf-choose-button" data-action="chooseActors" data-tooltip="{{chooseLabel}}" aria-label="{{chooseLabel}}"><i class="fa-solid fa-user-gear" inert></i>{{#if hiddenCount}}<b>{{hiddenCount}}</b>{{/if}}</button>
+    <span class="whf-help" data-tooltip="{{localize 'WHFRAMES.Hint'}}" aria-label="{{localize 'WHFRAMES.Hint'}}"><i class="fa-solid fa-circle-question" inert></i></span>
+    <button type="button" data-action="toggleCollapse" data-tooltip="{{localize 'WHFRAMES.Collapse'}}" aria-label="{{localize 'WHFRAMES.Collapse'}}"><i class="fa-solid {{#if collapsed}}fa-chevron-down{{else}}fa-chevron-up{{/if}}" inert></i></button>
+    <button type="button" class="whf-close" data-action="hideFrames" data-tooltip="{{localize 'WHFRAMES.Hide'}}" aria-label="{{localize 'WHFRAMES.Hide'}}"><i class="fa-solid fa-xmark" inert></i></button>
   </header>
   {{#unless collapsed}}
-    {{#each frames}}
-      <article class="whf-frame {{#if targeted}}targeted{{/if}} {{#if active}}active{{/if}}" data-uuid="{{uuid}}" data-tooltip="{{localize 'WHFRAMES.Hint'}}">
-        <img class="whf-portrait" src="{{img}}" alt="">
-        <button type="button" class="whf-hide" data-action="hideActor" data-tooltip="{{localize 'WHFRAMES.HideActor'}}" aria-label="{{localize 'WHFRAMES.HideActor'}}"><i class="fa-solid fa-xmark" inert></i></button>
-        <div class="whf-body">
-          <div class="whf-name">{{name}}</div>
-          {{#each bars}}
-            <div class="whf-bar {{tone}}" aria-label="{{label}}" data-tooltip="{{label}}">
-              <div class="whf-fill" style="width: {{fill}}%"></div>
-              <span>{{text}}</span>
+    <div class="whf-list">
+      {{#each frames}}
+        <article class="whf-frame {{#if targeted}}targeted{{/if}} {{#if active}}active{{/if}} {{#if down}}down{{/if}}" data-uuid="{{uuid}}" tabindex="0" aria-label="{{name}}">
+          <div class="whf-portrait-box">
+            <img class="whf-portrait" src="{{img}}" alt="">
+            {{#if targeted}}<i class="whf-target-mark fa-solid fa-crosshairs" data-tooltip="{{localize 'WHFRAMES.Targeted'}}" inert></i>{{/if}}
+            {{#if down}}<i class="whf-down-mark fa-solid fa-skull" inert></i>{{/if}}
+          </div>
+          <button type="button" class="whf-hide" data-action="hideActor" data-tooltip="{{localize 'WHFRAMES.HideActor'}}" aria-label="{{localize 'WHFRAMES.HideActor'}}"><i class="fa-solid fa-eye-slash" inert></i></button>
+          <div class="whf-body">
+            <div class="whf-name-row">
+              {{#if active}}<i class="whf-turn-mark fa-solid fa-play" data-tooltip="{{localize 'WHFRAMES.Turn'}}" inert></i>{{/if}}
+              <span class="whf-name">{{name}}</span>
+              {{#if badge}}<span class="whf-badge whf-stat-{{badge.key}}" data-tooltip="{{badge.label}}"><i class="fa-solid {{badge.icon}}" inert></i>{{badge.value}}</span>{{/if}}
             </div>
-          {{/each}}
-          {{#if stats.length}}
-            <div class="whf-stats">
-              {{#each stats}}<span class="whf-stat-{{key}}" data-tooltip="{{label}}"><i class="fa-solid {{icon}}" inert></i> {{value}}{{#if max}}/{{max}}{{/if}}</span>{{/each}}
-            </div>
-          {{/if}}
-          {{#if conditions.length}}
-            <div class="whf-conditions">
-              {{#each conditions}}<span data-tooltip="{{name}}"><img src="{{img}}" alt="{{name}}">{{#if value}}<b>{{value}}</b>{{/if}}</span>{{/each}}
-            </div>
-          {{/if}}
-        </div>
-      </article>
-    {{else}}
-      <p class="whf-empty">{{localize "WHFRAMES.Empty"}}</p>
-    {{/each}}
+            {{#each bars}}
+              <div class="whf-bar {{tone}}" role="meter" aria-label="{{label}}" aria-valuenow="{{fill}}" aria-valuemin="0" aria-valuemax="100" data-tooltip="{{label}}">
+                <div class="whf-fill" style="width: {{fill}}%"></div>
+                <span class="whf-bar-label">{{short}}</span>
+                {{#if text}}<span class="whf-bar-value">{{text}}</span>{{/if}}
+              </div>
+            {{/each}}
+            {{#if stats.length}}
+              <div class="whf-stats">
+                {{#each stats}}<span class="whf-stat-{{key}} {{#if warn}}warn{{/if}}" data-tooltip="{{label}}"><i class="fa-solid {{icon}}" inert></i>{{value}}{{#if max}}<small>/{{max}}</small>{{/if}}</span>{{/each}}
+              </div>
+            {{/if}}
+            {{#if conditions.length}}
+              <div class="whf-conditions">
+                {{#each conditions}}<span data-tooltip="{{name}}"><img src="{{img}}" alt="{{name}}">{{#if value}}<b>{{value}}</b>{{/if}}</span>{{/each}}
+              </div>
+            {{/if}}
+          </div>
+        </article>
+      {{else}}
+        <p class="whf-empty">{{localize "WHFRAMES.Empty"}}</p>
+      {{/each}}
+    </div>
   {{/unless}}
 </div>
