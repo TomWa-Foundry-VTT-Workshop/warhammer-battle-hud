@@ -5,7 +5,7 @@
  * Brakujące dane pomijamy, bo wrogowie i stworzenia często mają tylko część pól.
  */
 
-import { is5e } from "../actions/edition.mjs";
+import { hasResilienceResolve, is5e } from "../actions/edition.mjs";
 
 const present = (entries) => entries.filter((e) => e.value !== undefined && e.value !== null);
 const pool = (data) => ({ value: data?.value, max: data?.max });
@@ -14,17 +14,17 @@ export const ADAPTERS = {
   wfrp4e: {
     partyTypes: ["character"],
     bars: (a) => present([{ key: "wounds", kind: "health", vital: true, ...pool(a.system.status?.wounds) }]),
-    stats: (a) => {
+    stats: (a, gameRef = globalThis.game) => {
       const s = a.system.status ?? {};
       return present([
         // Zasady 5e: zamiast Przewagi widać Impet (tylko gdy postać go ma)
-        is5e() ? { key: "momentum", icon: "fa-angles-right", value: s.momentum ? "✓" : undefined } : { key: "advantage", icon: "fa-angles-up", value: s.advantage?.value },
+        is5e(gameRef) ? { key: "momentum", icon: "fa-angles-right", value: s.momentum ? "✓" : undefined } : { key: "advantage", icon: "fa-angles-up", value: s.advantage?.value },
         { key: "fortune", icon: "fa-clover", value: s.fortune?.value },
-        { key: "resolve", icon: "fa-shield-heart", value: s.resolve?.value },
+        hasResilienceResolve(gameRef) ? { key: "resolve", icon: "fa-shield-heart", value: s.resolve?.value } : null,
         { key: "corruption", icon: "fa-disease", ...pool(s.corruption) },
         // System liczy Obciążenie z ułamkami (np. 8.03); pokazujemy jedno miejsce po przecinku, bez zbędnych zer
         { key: "encumbrance", icon: "fa-weight-hanging", value: s.encumbrance?.current === undefined ? undefined : Math.round(Number(s.encumbrance.current) * 10) / 10, max: s.encumbrance?.max, warn: Number(s.encumbrance?.current) > Number(s.encumbrance?.max) }
-      ]);
+      ].filter(Boolean));
     }
   },
 

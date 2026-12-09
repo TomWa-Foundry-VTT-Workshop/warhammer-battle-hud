@@ -23,6 +23,19 @@ describe("WFRP: między przygodami", () => {
     expect(B.buildDowntime({ type: "character", system: {}, itemTypes: {} }, env).map((a) => a.encodedValue)).toEqual(["rest"]);
     expect(B.buildDowntime({ type: "vehicle" }, env)).toEqual([]);
   });
+  it("przełącznik career5e wybiera ścieżkę kariery 5e albo karierę 4e, gdy aktor ma obie", () => {
+    const hybrid = {
+      type: "character",
+      system: { details: { status: { value: "Brass 3" } }, career: { current: { name: "Przemytnik (5e)" } } },
+      itemTypes: {
+        career: [{ name: "Przemytnik (4e)", system: { current: { value: true } } }],
+        careerPath: [{ name: "Ścieżka przemytnika" }],
+        skill: []
+      }
+    };
+    expect(B.buildDowntime(hybrid, { ...env, career5e: true })[0].details.find((d) => d.label.endsWith("Career")).value).toBe("Przemytnik (5e)");
+    expect(B.buildDowntime(hybrid, { ...env, career5e: false })[0].details.find((d) => d.label.endsWith("Career")).value).toBe("Przemytnik (4e)");
+  });
   it("lewy klik wykonuje, prawy nic", () => {
     for (const type of ["income", "rest", "endeavour", "channelReset"]) {
       expect(resolveIntent(type, {})).toEqual({ intent: "use" });

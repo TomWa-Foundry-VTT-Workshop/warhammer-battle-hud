@@ -6,6 +6,7 @@
  */
 import { ACTION_TYPES as T } from "./encoding.mjs";
 import { t, log } from "./constants.mjs";
+import { is5eCareers } from "./edition.mjs";
 import { careerCheck4e, careerCheck5e, careerCosts } from "./career-check.mjs";
 import { escapeHtml } from "./tooltip.mjs";
 import { currentAdvantage, customAdvantageChatHtml, macroTrusted, spendAdvantage, useCustomAdvantage } from "./custom-advantage.mjs";
@@ -144,8 +145,9 @@ async function issueGangOrder(actor, action) {
  * z umiejętności kariery, a system sam przelicza zarobek według Statusu.
  */
 async function rollIncome(actor) {
-  if (actor.itemTypes.careerPath?.length) return actor.system.career.rollIncome();
   const career = actor.itemTypes.career?.find((c) => c.system.current?.value);
+  const usePath = Boolean(actor.itemTypes.careerPath?.length) && (is5eCareers() || !career);
+  if (usePath) return actor.system.career.rollIncome();
   if (!career) return ui.notifications.warn(t("Notify.NoCareer"));
   if (career.system.requiredTrappingStatus?.length && career.system.requiredTrappingStatus.some((trapping) => !trapping.owned)) {
     return ui.notifications.error("SHEET.RequiredTrappingsError", { localize: true });
@@ -165,13 +167,14 @@ async function rollIncome(actor) {
 
 /** Dane do sprawdzenia kariery: 5e (ścieżka kariery) albo 4e (bieżąca kariera). */
 function careerReport(actor) {
+  const career = actor.itemTypes.career?.find((c) => c.system.current?.value);
   const current5e = actor.system.career?.current;
-  if (actor.itemTypes.careerPath?.length && current5e) {
+  const usePath = Boolean(actor.itemTypes.careerPath?.length) && (is5eCareers() || !career);
+  if (usePath && current5e) {
     const level = Number(current5e.level) || 1;
     const next = actor.system.career.document?.system?.getTier?.(level + 1);
     return { name: current5e.name, report: careerCheck5e({ level, done: current5e.advancement?.length ?? 0, needed: current5e.advancementsNeeded, next: next?.name }) };
   }
-  const career = actor.itemTypes.career?.find((c) => c.system.current?.value);
   if (!career) return null;
   const labels = game.wfrp4e?.config?.characteristics ?? {};
   const report = careerCheck4e({
