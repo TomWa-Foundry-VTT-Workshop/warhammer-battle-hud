@@ -77,6 +77,12 @@ describe("adaptery", () => {
     const heavy = { system: { status: { encumbrance: { current: 8.03, max: 7 } } } };
     expect(ADAPTERS.wfrp4e.stats(heavy).at(-1)).toMatchObject({ value: 8, max: 7, warn: true });
   });
+  it("WFRP 5e: Impet zamiast Przewagi oraz widoczność Determinacji (resilienceResolve)", () => {
+    const actor = { system: { status: { wounds: { value: 7, max: 12 }, momentum: true, advantage: { value: 3 }, fortune: { value: 2 }, resolve: { value: 1 }, corruption: { value: 1, max: 6 }, encumbrance: { current: "2.50", max: 8 } } } };
+    expect(ADAPTERS.wfrp4e.stats(actor, { wfrp5e: { tests: true, resilienceResolve: false } }).map((s) => s.key)).toEqual(["momentum", "fortune", "corruption", "encumbrance"]);
+    expect(ADAPTERS.wfrp4e.stats(actor, { wfrp5e: { tests: true, resilienceResolve: true } }).map((s) => s.key)).toEqual(["momentum", "fortune", "resolve", "corruption", "encumbrance"]);
+    expect(ADAPTERS.wfrp4e.stats(actor, { wfrp5e: { tests: false, resilienceResolve: false } }).map((s) => s.key)).toEqual(["advantage", "fortune", "corruption", "encumbrance"]);
+  });
   it("The Old World: Rany jako liczba przedmiotów", () => {
     const actor = { itemTypes: { wound: [{}, {}] }, system: { fate: { current: 1, max: 3 }, resilience: { value: 4 } } };
     expect(ADAPTERS.whtow.stats(actor)[0]).toMatchObject({ key: "wounds", value: 2 });

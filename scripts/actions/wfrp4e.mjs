@@ -3,7 +3,7 @@
  */
 import * as B from "./builders.mjs";
 import { decodeAction } from "./encoding.mjs";
-import { getEdition } from "./edition.mjs";
+import { getEdition, is5eCareers } from "./edition.mjs";
 import { resolveIntent } from "./intent.mjs";
 import { GROUPS, LAYOUT } from "./layout.mjs";
 import { performAction } from "./wfrp-actions.mjs";
@@ -126,6 +126,7 @@ export function wfrpActions(getSetting) {
     config: game.wfrp4e?.config ?? {},
     localize: (key) => game.i18n.localize(key),
     edition: getEdition(),
+    career5e: is5eCareers(),
     isGM: game.user.isGM,
     settings: settings(),
     // Przedsięwzięcia: strony dziennika świata z flagą systemu (np. z dodatków z zasadami 5e)

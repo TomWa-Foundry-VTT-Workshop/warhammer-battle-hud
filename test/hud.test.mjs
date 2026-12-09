@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { advantageLevel, advantageOf, clampAnchor, clampTop, isAnchor, panelDirection } from "../scripts/bar/hud-data.mjs";
+import { counterFor } from "../scripts/bar/counters.mjs";
 
 describe("położenie HUD-a", () => {
   it("rozpoznaje zapisane położenie", () => {
@@ -48,6 +49,14 @@ describe("Impet na dużym liczniku (WFRP 5e)", () => {
     expect(momentumOf({ system: { status: { momentum: true } } })).toEqual({ value: 1, max: 0, active: true, level: "high" });
     expect(momentumOf({ system: { status: { momentum: false } } })).toMatchObject({ active: false, level: "none" });
     expect(momentumOf({ system: {} })).toBeNull();
+  });
+
+  it("counterFor wybiera Impet przy włączonych testach 5e (także w 10.2+), a Przewagę w 4e", () => {
+    expect(counterFor("wfrp4e", { wfrp5e: { tests: true } })).toMatchObject({ label: "WHAMMO.Momentum", toggle: true });
+    expect(counterFor("wfrp4e", { settings: { get: () => ({ tests: "5e" }) } })).toMatchObject({ label: "WHAMMO.Momentum", toggle: true });
+    const advCounter = counterFor("wfrp4e", { wfrp5e: { tests: false } });
+    expect(advCounter).toMatchObject({ label: "WHAMMO.Advantage" });
+    expect(advCounter.toggle).toBeUndefined();
   });
 });
 

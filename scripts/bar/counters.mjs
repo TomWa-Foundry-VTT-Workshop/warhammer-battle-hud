@@ -68,4 +68,4 @@ const MOMENTUM = {
   change: (actor, delta) => actor.update({ "system.status.momentum": delta > 0 ? !actor.system.status.momentum : false })
 };
 
-export const counterFor = (systemId) => (systemId === "wfrp4e" && is5e() ? MOMENTUM : COUNTERS[systemId] ?? null);
+export const counterFor = (systemId, gameRef = globalThis.game) => (systemId === "wfrp4e" && is5e(gameRef) ? MOMENTUM : COUNTERS[systemId] ?? null);

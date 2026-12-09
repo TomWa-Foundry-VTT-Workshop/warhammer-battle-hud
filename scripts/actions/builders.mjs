@@ -528,21 +528,24 @@ export function buildDowntime(actor, env) {
   const out = [];
   const career = items(actor, "career").find((c) => c.system?.current?.value);
   const path = items(actor, "careerPath")[0];
+  const usePath = Boolean(path) && (env.career5e === true || !career);
+  const activeCareer = usePath ? path : career;
   const status = actor.system?.details?.status;
-  if (career || path) {
+  if (activeCareer) {
+    const careerName = usePath ? (actor.system?.career?.current?.name ?? path.name) : career.name;
     out.push({
       id: T.income,
       name: env.localize("WFRP4E_HUD.Income"),
       encodedValue: encodeAction(T.income),
       info1: status?.value ? { text: String(status.value) } : undefined,
-      details: [tip(env, "Career", (career ?? path).name), tip(env, "Status", status?.value)]
+      details: [tip(env, "Career", careerName), tip(env, "Status", status?.value)]
     });
     // Sprawdzenie zmiany profesji: wynik tylko dla gracza na czacie
     out.push({
       id: T.careerCheck,
       name: env.localize("WFRP4E_HUD.CareerCheck"),
       encodedValue: encodeAction(T.careerCheck),
-      details: [tip(env, "Career", career?.name ?? actor.system?.career?.current?.name ?? path.name)],
+      details: [tip(env, "Career", careerName)],
       tooltip: env.localize("WFRP4E_HUD.CareerCheckText")
     });
   }

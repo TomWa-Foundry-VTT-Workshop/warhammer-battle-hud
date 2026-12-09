@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- WFRP4e 10.2: the HUD follows the Edition Manager's separate switches. Momentum in place of Advantage follows the Tests rule, Income and the career check use career paths only with the 5th edition Career Advancement (a character with a 4th edition career and an old career path no longer picks the wrong one), and the party frames hide Resolve when Resilience & Resolve is off. Worlds on WFRP4e 10.0–10.1 keep working as before.
+
 ## 0.9.0
 - Party frames redesigned. One panel in the HUD's colour scheme of the system (the "Like the HUD" look, the default), with its fonts and texture; Parchment and Imperium stay as options.
 - Bars mean the same in every system: their length shows what is left (Imperium Maledictum, Wrath & Glory and Soulbound Wounds no longer fill up as damage grows), each bar has a label, and the text is larger with better contrast.
