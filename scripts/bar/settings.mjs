@@ -5,7 +5,7 @@
 import { MODULE_ID, I18N } from "./constants.mjs";
 import { applyTheme } from "./theme.mjs";
 
-export function registerSettings(hasAmmo, onChange, hasAdvantage = false, hasHands = false) {
+export function registerSettings(hasAmmo, onChange, hasAdvantage = false, hasHands = false, visibilityMenu = null) {
   const definitions = {
     ...(hasAdvantage ? { showAdvantage: { scope: "client", type: Boolean, default: true } } : {}),
     ...(hasHands ? { showHands: { scope: "client", type: Boolean, default: true } } : {}),
@@ -23,10 +23,22 @@ export function registerSettings(hasAmmo, onChange, hasAdvantage = false, hasHan
       lowAmmo: { scope: "world", type: Number, default: 3 }
     } : {})
   };
+  if (visibilityMenu) {
+    game.settings.registerMenu(MODULE_ID, "visibility", {
+      name: `${I18N}.Visibility.Title`,
+      label: `${I18N}.Visibility.MenuLabel`,
+      hint: `${I18N}.Visibility.MenuHint`,
+      icon: "fa-solid fa-eye",
+      type: visibilityMenu,
+      restricted: false
+    });
+  }
   for (const [key, data] of Object.entries(definitions)) {
     const name = key.charAt(0).toUpperCase() + key.slice(1);
     game.settings.register(MODULE_ID, key, { name: `${I18N}.Settings.${name}Name`, hint: `${I18N}.Settings.${name}Hint`, config: true, onChange, ...data });
   }
+  // Zakładki i grupy panelu ukryte przez gracza (okno „Widoczność HUD-a”) – przy koncie, jak położenie
+  game.settings.register(MODULE_ID, "hiddenParts", { scope: "user", config: false, type: Array, default: [], onChange });
   // Położenie przeciągniętego HUD-a – zapisane przy koncie gracza, więc działa na każdym jego komputerze
   game.settings.register(MODULE_ID, "hudPosition", { scope: "user", config: false, type: Object, default: {} });
 }

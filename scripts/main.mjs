@@ -17,6 +17,7 @@ import { PartyFrames } from "./frames/party-frames.mjs";
 import { wfrpActions } from "./actions/wfrp4e.mjs";
 import { registerAdvantageActions } from "./actions/custom-advantage.mjs";
 import { CustomizeHud } from "./customize/customize-hud.mjs";
+import { VisibilityWindow } from "./customize/visibility-window.mjs";
 import { towActions } from "./actions/tow.mjs";
 import { imActions } from "./actions/im.mjs";
 import { wngActions } from "./actions/wng.mjs";
@@ -39,7 +40,7 @@ Hooks.once("init", () => {
   PartyFrames.adapter = frames;
   BattleBar.adapter = ammoFor(game.system.id);
   registerFrameSettings(refreshFrames);
-  registerBarSettings(Boolean(BattleBar.adapter), refreshBar, Boolean(counterFor(game.system.id)), Boolean(handsFor(game.system.id)));
+  registerBarSettings(Boolean(BattleBar.adapter), refreshBar, Boolean(counterFor(game.system.id)), Boolean(handsFor(game.system.id)), VisibilityWindow);
   // Własne akcje za Przewagę (WFRP4e) i okno „Dostosuj HUD” w ustawieniach modułu
   registerAdvantageActions(game.settings, { systemId: game.system.id, menuType: CustomizeHud, onChange: refreshBar });
   // Wariant kolorystyki wybrany przez gracza (albo domyślny dla systemu)

@@ -10,20 +10,24 @@ const ITEM_BACKED = new Set([SB.weapon, SB.armour, SB.spell, SB.miracle, SB.equi
 
 const env = () => ({ config: game.aos?.config ?? {}, localize: (key) => game.i18n.localize(key), statusEffects: CONFIG.statusEffects, onlyEquipped: game.settings.get("warhammer-battle-hud", "actionsOnlyEquipped") });
 const label = (key) => game.i18n.localize(`WHB_SB.${key}`);
-const group = (key, actions) => ({ label: label(`Groups.${key}`), actions });
+const group = (key, actions) => ({ key, label: label(`Groups.${key}`), actions });
 
-export function sbPanel(actor, e = env()) {
+/** Zakładki ze wszystkimi grupami, także pustymi. */
+export function sbTabs(actor, e = env()) {
   const combat = B.buildCombat(actor, e);
   const powers = B.buildPowers(actor, e);
-  return finishPanel([
+  return [
     { id: "combat", groups: [group("Melee", combat.melee), group("Ranged", combat.ranged), group("Combat", combat.other), group("Armour", combat.armour), group("Equipment", B.buildEquipment(actor, e))] },
     { id: "skills", columns: 4, groups: [group("Attributes", B.buildAttributes(actor, e)), ...B.buildSkillGroups(actor, e)] },
     { id: "powers", columns: "auto", groups: [...groupBySchool(powers.spells, { labelOf: (key) => key, otherLabel: label("Groups.Spells") }), group("Miracles", powers.miracles)] },
     { id: "talents", groups: [group("Talents", B.buildTalents(actor, e))] },
     // „Stan” jak w pozostałych systemach
     { id: "status", groups: [group("Conditions", B.buildConditions(actor, e))] }
-  ], label);
+  ];
 }
+
+/** Zakładki do pokazania: puste grupy i zakładki znikają. */
+export const sbPanel = (actor, e = env()) => finishPanel(sbTabs(actor, e), label);
 
 async function perform(actor, { type, id }, mods, settings) {
   if (mods.right && ITEM_BACKED.has(type)) return actor.items.get(id)?.sheet?.render({ force: true });
@@ -53,4 +57,4 @@ async function perform(actor, { type, id }, mods, settings) {
   }
 }
 
-export const sbActions = (getSetting) => systemActions(getSetting, { panel: sbPanel, types: SB, perform, name: "Soulbound" });
+export const sbActions = (getSetting) => systemActions(getSetting, { tabs: sbTabs, label, types: SB, perform, name: "Soulbound" });

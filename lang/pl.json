@@ -11,6 +11,17 @@
     "Advantage": "Przewaga",
     "AdvantageHint": "Klik: +1 Przewagi. Prawy klik: −1.",
     "Drag": "Przeciągnij HUD z dowolnego miejsca, aby go przesunąć. Podwójny klik: powrót nad pasek makr.",
+    "Visibility": {
+      "Title": "Widoczność części HUD-a",
+      "MenuLabel": "Wybierz",
+      "MenuHint": "Wybierz elementy, zakładki i grupy HUD-a, które chcesz widzieć, np. ukryj zakładkę Poza walką. Tylko dla tego użytkownika.",
+      "Hint": "Odznaczone części znikają z Twojego HUD-a. Innych graczy to nie dotyczy, a nowe części z kolejnych wersji są na początku widoczne.",
+      "Elements": "Elementy",
+      "Tabs": "Panel akcji: zakładki i ich grupy",
+      "ShowAll": "Pokaż wszystkie zakładki",
+      "Save": "Zapisz",
+      "Reload": "Testy na Token HUD zmienią się po odświeżeniu strony (F5)."
+    },
     "Settings": {
       "ShowAdvantageName": "Pokazuj duży licznik walki",
       "ShowAdvantageHint": "Duży licznik z przodu HUD-a: Przewaga w WFRP (Impet przy zasadach 5. edycji), Przewaga drużyny w Imperium Maledictum, Chwała w Wrath & Glory i Ogień Duszy w Soulbound. Zmienia go MG: klik dodaje punkt, prawy klik odejmuje. Gracze tylko go widzą.",

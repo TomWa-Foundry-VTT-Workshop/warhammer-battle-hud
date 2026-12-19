@@ -1618,3 +1618,34 @@ body.whb-system-age-of-sigmar-soulbound.whb-theme-dark {
   align-items: center;
   gap: 0.5rem;
 }
+
+/* Okno „Widoczność HUD-a” */
+.whb-visibility .whb-visibility-parts {
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.whb-visibility label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.whb-visibility .whb-visibility-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.6rem 1rem;
+}
+
+.whb-visibility .whb-visibility-name {
+  font-weight: bold;
+}
+
+.whb-visibility .whb-visibility-group {
+  margin-left: 1.4rem;
+}
+
+/* Grupy ukrytej zakładki są przygaszone: wybór zostaje, ale teraz nic nie zmienia */
+.whb-visibility-tab:has(.whb-visibility-name input:not(:checked)) .whb-visibility-group {
+  opacity: 0.5;
+}

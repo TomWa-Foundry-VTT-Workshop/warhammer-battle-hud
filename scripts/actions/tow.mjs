@@ -20,18 +20,18 @@ const env = () => ({
 });
 
 const label = (key) => game.i18n.localize(`WHB_TOW.${key}`);
-const group = (key, actions) => ({ label: label(`Groups.${key}`), actions });
+const group = (key, actions) => ({ key, label: label(`Groups.${key}`), actions });
 
-/** Zakładki z grupami; puste grupy i zakładki znikają. */
-export function towPanel(actor, e = env()) {
+/** Zakładki ze wszystkimi grupami, także pustymi. */
+export function towTabs(actor, e = env()) {
   const combat = B.buildCombat(actor, e);
   const magic = B.buildMagic(actor, e);
   const usable = B.buildUsable(actor, e);
   const status = B.buildStatus(actor, e);
   const stats = B.combatStats(actor, e);
   // Szybkość i Wytrzymałość w nagłówkach grup, jak pola nad listami na karcie
-  const titled = (key, extraKey, value, actions) => ({ label: value === undefined ? label(`Groups.${key}`) : `${label(`Groups.${key}`)} · ${label(extraKey)} ${value}`, actions });
-  const tabs = [
+  const titled = (key, extraKey, value, actions) => ({ key, label: value === undefined ? label(`Groups.${key}`) : `${label(`Groups.${key}`)} · ${label(extraKey)} ${value}`, actions });
+  return [
     {
       id: "combat",
       groups: [
@@ -66,8 +66,10 @@ export function towPanel(actor, e = env()) {
     { id: "status", groups: [group("Fate", status.fate), group("Conditions", status.conditions), group("Wounds", status.wounds)] },
     { id: "downtime", groups: [group("Endeavours", B.buildEndeavours(e))] }
   ];
-  return finishPanel(tabs, label);
 }
+
+/** Zakładki do pokazania: puste grupy i zakładki znikają. */
+export const towPanel = (actor, e = env()) => finishPanel(towTabs(actor, e), label);
 
 async function openSheet(uuid) {
   const doc = await fromUuid(uuid);
@@ -175,4 +177,4 @@ async function perform(actor, { type, id, extra }, mods, settings) {
   }
 }
 
-export const towActions = (getSetting) => systemActions(getSetting, { panel: towPanel, types: TOW, perform, name: "The Old World" });
+export const towActions = (getSetting) => systemActions(getSetting, { tabs: towTabs, label, types: TOW, perform, name: "The Old World" });

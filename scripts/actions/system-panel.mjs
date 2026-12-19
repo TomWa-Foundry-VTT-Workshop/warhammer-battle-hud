@@ -4,6 +4,7 @@
  */
 import { tooltipHtml } from "./tooltip.mjs";
 import { t, log } from "./constants.mjs";
+import { applyHidden, autoColumns, catalogOf, EMPTY_ACTOR } from "./visibility.mjs";
 
 /** Wartość przycisku i jej odczyt (UUID i klucze nie zawierają „|”). */
 export const panelValue = (type, id = "", extra = "") => [type, id, extra].join("|").replace(/\|+$/, "");
@@ -29,9 +30,6 @@ export function groupBySchool(actions, { labelOf, order = [], otherLabel }) {
     .map(([key, list]) => ({ label: key ? labelOf(key) : otherLabel, actions: list }));
 }
 
-/** Liczba kolumn dla zakładki z `columns: "auto"`: tyle, ile grup, najwyżej cztery. */
-export const autoColumns = (columns, groups) => (columns === "auto" ? Math.min(4, Math.max(1, groups)) : columns);
-
 /** Zakładki do pokazania: puste grupy i zakładki znikają, każda akcja dostaje gotową podpowiedź HTML. */
 export function finishPanel(tabs, label) {
   const view = (action) => ({
@@ -45,7 +43,7 @@ export function finishPanel(tabs, label) {
   return tabs
     .map((tab) => {
       const groups = tab.groups.filter((g) => g.actions.length).map((g) => ({ ...g, actions: g.actions.map(view) }));
-      return { id: tab.id, columns: autoColumns(tab.columns, groups.length), label: label(`Tabs.${tab.id}`), groups };
+      return { id: tab.id, columns: autoColumns(tab.columns, groups.length), auto: tab.columns === "auto", label: label(`Tabs.${tab.id}`), groups };
     })
     .filter((tab) => tab.groups.length);
 }
@@ -58,15 +56,19 @@ export function testContext(mods, settings) {
 }
 
 /**
- * Obiekt panelu dla BattleBar: { tabs, groups, perform }.
- * @param {(actor) => Array} panel  zakładki z finishPanel
+ * Obiekt panelu dla BattleBar: { tabs, groups, catalog, perform }. Części ukryte przez gracza znikają tutaj.
+ * @param {(actor) => Array} tabs   zakładki systemu przed finishPanel (także puste)
+ * @param {(key) => string} label   tłumaczenie z przestrzeni systemu
  * @param {object} types            typy akcji systemu
  * @param {(actor, action, mods, settings) => Promise} perform
  * @param {string} name             nazwa systemu do logów
  */
-export function systemActions(getSetting, { panel, types, perform, name }) {
+export function systemActions(getSetting, { tabs, label, types, perform, name }) {
   const settings = () => ({ blindOnShift: getSetting("blindOnShift"), skipDialogByDefault: getSetting("skipDialogByDefault") });
+  const panel = (actor) => applyHidden(finishPanel(tabs(actor), label), getSetting("hiddenParts"));
   return {
+    /** Zakładki i grupy do okna „Widoczność HUD-a”. */
+    catalog: () => catalogOf(tabs(EMPTY_ACTOR), (id) => label(`Tabs.${id}`), (key) => label(`Groups.${key}`)),
     tabs: (actor) => panel(actor).map(({ id, label, columns }) => ({ id, label, columns })),
     groups: (actor, tabId) => panel(actor).find((tab) => tab.id === tabId)?.groups ?? [],
     async perform(actor, value, mods) {
