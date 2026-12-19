@@ -9,6 +9,7 @@
  * Liczniki zmienia ręcznie tylko MG; gracze widzą wartość i zasady w podpowiedzi.
  */
 import { advantageOf, momentumOf } from "./hud-data.mjs";
+import { changeAdvantage } from "../actions/custom-advantage.mjs";
 import { is5e } from "../actions/edition.mjs";
 
 const COUNTERS = {
@@ -18,7 +19,7 @@ const COUNTERS = {
     readOnlyHint: "WHAMMO.AdvantageReadOnly",
     read: (actor) => advantageOf(actor),
     canEdit: () => game.user.isGM,
-    change: (actor, delta) => actor.modifyAdvantage(delta)
+    change: changeAdvantage
   },
   impmal: {
     label: "WHAMMO.Superiority",

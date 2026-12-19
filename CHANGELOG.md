@@ -5,6 +5,7 @@
 - The Old World: weapons and attack abilities in the Combat tab show their dice pool like skills do ("4d/3"). Damage is in the tooltip and in the Equipment group.
 - The Old World: an endeavour that lets you choose a skill (e.g. Lay Low) asks for the skill and rolls the test for the HUD's character. Before, it opened the page editor. Right-click opens the endeavour's page.
 - New window "Show or hide parts of the HUD" in the module settings, for every player and every system: the HUD's elements (counter, hands, action panel, ammunition, token tests, party frames), each tab of the action panel (e.g. Downtime) and the groups in the tabs.
+- WFRP: right-clicking the Advantage counter at 0 no longer takes it below zero.
 - The Old World and WFRP: an endeavour's page opens in the journal for reading, with its Perform button, not in the editor.
 
 ## 0.9.1

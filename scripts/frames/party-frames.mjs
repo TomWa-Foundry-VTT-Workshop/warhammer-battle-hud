@@ -39,7 +39,7 @@ export class PartyFrames extends HandlebarsApplicationMixin(ApplicationV2) {
   static refresh() {
     this.#instance ??= new this();
     if (getSetting("showFrames")) this.#instance.render({ force: true });
-    else if (this.#instance.rendered) this.#instance.close();
+    else if (this.#instance.rendered) this.#instance.close({ animate: false });
   }
 
   #clickTimer = null;

@@ -15,6 +15,12 @@ const ADVANTAGE_PATH = "system.status.advantage.value";
 /** Bieżąca Przewaga aktora (0, gdy jej nie ma). */
 export const currentAdvantage = (actor) => Number(actor?.system?.status?.advantage?.value) || 0;
 
+/** Ręczna zmiana Przewagi o punkt, nie poniżej zera (`modifyAdvantage` systemu pozwala zejść na minus). */
+export async function changeAdvantage(actor, delta) {
+  if (delta < 0 && currentAdvantage(actor) <= 0) return;
+  return actor.modifyAdvantage(delta);
+}
+
 /** Identyfikator dokumentu Foundry: 16 liter i cyfr. */
 const DOCUMENT_ID = /^[A-Za-z0-9]{16}$/;
 

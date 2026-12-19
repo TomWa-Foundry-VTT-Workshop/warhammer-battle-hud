@@ -10,7 +10,7 @@ import { is5eCareers } from "./edition.mjs";
 import { careerCheck4e, careerCheck5e, careerCosts } from "./career-check.mjs";
 import { escapeHtml } from "./tooltip.mjs";
 import { openJournalPage } from "./system-panel.mjs";
-import { currentAdvantage, customAdvantageChatHtml, macroTrusted, spendAdvantage, useCustomAdvantage } from "./custom-advantage.mjs";
+import { changeAdvantage, currentAdvantage, customAdvantageChatHtml, macroTrusted, spendAdvantage, useCustomAdvantage } from "./custom-advantage.mjs";
 import { getSetting } from "../bar/settings.mjs";
 
 /** Kontekst testu dla systemu: pominięcie dialogu i wymuszony tryb rzutu. */
@@ -284,7 +284,7 @@ export async function performAction(actor, action, intent) {
       case "increase":
       case "decrease": {
         const up = intent.intent === "increase";
-        if (action.type === T.advantage) return game.user.isGM ? await actor.modifyAdvantage(up ? 1 : -1) : undefined;
+        if (action.type === T.advantage) return game.user.isGM ? await changeAdvantage(actor, up ? 1 : -1) : undefined;
         return await toggleCondition(actor, action.id, up);
       }
     }

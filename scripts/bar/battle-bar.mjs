@@ -94,7 +94,7 @@ export class BattleBar extends HandlebarsApplicationMixin(ApplicationV2) {
     const panel = actor && this.actions && getSetting("showActions") && (!getSetting("hiddenParts").length || this.actions.tabs(actor).length > 0);
     const visible = ammo || panel || this.advantage(actor) || this.showsHands(actor);
     if (visible) this.#instance.render({ force: true });
-    else if (this.#instance.rendered) this.#instance.close();
+    else if (this.#instance.rendered) this.#instance.close({ animate: false });
   }
 
   /** Przywraca HUD na domyślne miejsce nad paskiem makr. */

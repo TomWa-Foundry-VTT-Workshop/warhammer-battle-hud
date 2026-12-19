@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { advantageLevel, advantageOf, clampAnchor, clampTop, isAnchor, panelDirection } from "../scripts/bar/hud-data.mjs";
 import { counterFor } from "../scripts/bar/counters.mjs";
+import { changeAdvantage } from "../scripts/actions/custom-advantage.mjs";
 
 describe("położenie HUD-a", () => {
   it("rozpoznaje zapisane położenie", () => {
@@ -82,5 +83,13 @@ describe("kierunek rozwijania panelu", () => {
     expect(clampTop(-30, 200, vh)).toBe(0);
     expect(clampTop(950, 200, vh)).toBe(800);
     expect(clampTop(120.4, 200, vh)).toBe(120);
+  });
+});
+
+describe("ręczna zmiana Przewagi", () => {
+  const actor = (value) => ({ calls: [], system: { status: { advantage: { value } } }, modifyAdvantage(delta) { this.calls.push(delta); } });
+  it("nie schodzi poniżej zera, a ujemną można podnieść", async () => {
+    const run = async (value, delta) => { const a = actor(value); await changeAdvantage(a, delta); return a.calls; };
+    expect([await run(0, -1), await run(1, -1), await run(0, 1), await run(-1, 1)]).toEqual([[], [-1], [1], [1]]);
   });
 });
