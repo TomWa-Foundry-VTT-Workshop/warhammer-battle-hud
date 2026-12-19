@@ -81,9 +81,16 @@ function hintFor(action, env) {
 
 const layoutFor = (edition = "4e") => LAYOUT.filter((tab) => !tab.edition || tab.edition === edition);
 
-/** Zakładki i grupy do okna „Widoczność HUD-a”. */
+/** Czy grupa w ogóle może się pojawić: rozkazy szajki tylko z modułem Underworld, w zakładce właściwej dla edycji. */
+function groupAvailable(key, env) {
+  if (key === G.gangOrders) return Boolean(env.gangOrders) && env.edition !== "5e";
+  if (key === G.gangOrdersCombat) return Boolean(env.gangOrders) && env.edition === "5e";
+  return true;
+}
+
+/** Zakładki i grupy do okna „Widoczność HUD-a”, bez grup z modułów, których świat nie ma. */
 export const wfrpCatalog = (env) => catalogOf(
-  layoutFor(env.edition).map((tab) => ({ ...tab, groups: tab.groups.map((key) => ({ key })) })),
+  layoutFor(env.edition).map((tab) => ({ ...tab, groups: tab.groups.filter((key) => groupAvailable(key, env)).map((key) => ({ key })) })),
   (id) => env.localize(LAYOUT.find((tab) => tab.id === id).name),
   (key) => env.localize(GROUPS[key])
 );
@@ -141,7 +148,7 @@ export function wfrpActions(getSetting) {
     // Przedsięwzięcia: strony dziennika świata z flagą systemu (np. z dodatków z zasadami 5e)
     endeavours: game.journal.contents.flatMap((j) => j.pages.contents).filter((p) => p.getFlag("wfrp4e", "endeavour") && p.testUserPermission(game.user, "OBSERVER")),
     // Rozkazy szajki z Underworld (starsze wersje modułu nie mają tego API)
-    gangOrders: (actor) => (typeof game.underworld?.tacticalOrders === "function" ? game.underworld.tacticalOrders(actor) : []),
+    gangOrders: typeof game.underworld?.tacticalOrders === "function" ? (actor) => game.underworld.tacticalOrders(actor) : undefined,
     conditionValue: (actor, key) => {
       const effect = actor.hasCondition?.(key);
       return effect ? (effect.conditionValue ?? 1) : 0;

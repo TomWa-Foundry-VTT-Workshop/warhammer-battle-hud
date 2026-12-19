@@ -79,6 +79,14 @@ describe("spis części w każdym systemie", () => {
     expect(ids("WFRP 5e")).not.toContain("advantage");
     for (const name of ["WFRP 4e", "The Old World", "Wrath & Glory"]) expect(ids(name)).toContain("downtime");
   });
+  it("rozkazy szajki są w spisie tylko z modułem Underworld, w zakładce właściwej dla edycji", () => {
+    const gang = (extra) => wfrpCatalog({ localize: (k) => k, ...extra }).flatMap((tab) => tab.groups.filter((g) => g.key.startsWith("gang-orders")).map((g) => `${tab.id}/${g.key}`));
+    const gangOrders = () => [];
+    expect(gang({ edition: "4e" })).toEqual([]);
+    expect(gang({ edition: "5e" })).toEqual([]);
+    expect(gang({ edition: "4e", gangOrders })).toEqual(["advantage/gang-orders"]);
+    expect(gang({ edition: "5e", gangOrders })).toEqual(["combat/gang-orders-combat"]);
+  });
   it("ukryta zakładka znika z panelu postaci", () => {
     stub((key) => key);
     const actor = { type: "character", system: { fate: { current: 1, max: 2 } }, itemTypes: {}, hasCondition: () => false };
