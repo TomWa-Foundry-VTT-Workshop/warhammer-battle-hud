@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.9.2
 - Conditions show what they do again. WFRP: the tooltip of a condition button lost its description in 0.8.6, because the HUD mistook the system's already translated text for a missing translation. Imperium Maledictum and Soulbound now show a condition's description too, when the system or a content module provides one.
 - The Old World: weapons and attack abilities in the Combat tab show their dice pool like skills do ("4d/3"). Damage is in the tooltip and in the Equipment group.
 - The Old World: an endeavour that lets you choose a skill (e.g. Lay Low) asks for the skill and rolls the test for the HUD's character. Before, it opened the page editor. Right-click opens the endeavour's page.
