@@ -68,10 +68,21 @@ describe("The Old World: panel akcji", () => {
     const c = B.buildCombat(actor, env);
     expect(c.melee.map((w) => w.name)).toEqual(["Sword"]);
     expect(c.ranged[0]).toMatchObject({ name: "Crossbow", cssClass: "unaffordable" });
+    // Pula kości jak przy umiejętnościach; bez umiejętności w danych zostają Obrażenia
+    expect([c.melee[0].detail, c.ranged[0].detail]).toEqual(["3d/3", "4"]);
+    expect(c.melee[0].tooltip.details.find((d) => d.label.endsWith("Damage")).value).toBe(3);
     expect(c.ranged[0].tooltip.details.find((d) => d.label.endsWith("Range")).value).toBe("Short – Extreme");
     expect(c.reload).toMatchObject([{ value: "reload|Actor.a.Item.Crossbow", detail: "0/2" }]);
     expect(c.attacks.map((a) => a.name)).toEqual(["Bite"]);
     expect(c.armour.map((a) => a.value)).toEqual(["shield|Actor.a.Item.Buckler", "armour|Actor.a.Item.Mail"]);
+  });
+
+  it("atak zdolnością: własna pula zdolności ma pierwszeństwo przed umiejętnością", () => {
+    const pool = (attack) => B.buildCombat({ ...actor, itemTypes: { ability: [item("ability", "Bite", { isAttack: true, damage: { value: 2 }, attack })] } }, env).attacks[0].detail;
+    expect(pool({ dice: 5, target: 4 })).toBe("5d/4");
+    expect(pool({ skill: "melee" })).toBe("3d/3");
+    expect(pool({ skill: "melee", dice: 6 })).toBe("6d/3");
+    expect(pool({ dice: 3 })).toBe("2");
   });
 
   it("magia: tradycja, zaklęcie z postępem, Miscasty ponad poziom", () => {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 - Conditions show what they do again. WFRP: the tooltip of a condition button lost its description in 0.8.6, because the HUD mistook the system's already translated text for a missing translation. Imperium Maledictum and Soulbound now show a condition's description too, when the system or a content module provides one.
+- The Old World: weapons and attack abilities in the Combat tab show their dice pool like skills do ("4d/3"). Damage is in the tooltip and in the Equipment group.
+- The Old World: an endeavour that lets you choose a skill (e.g. Lay Low) asks for the skill and rolls the test for the HUD's character. Before, it opened the page editor. Right-click opens the endeavour's page.
+- The Old World and WFRP: an endeavour's page opens in the journal for reading, with its Perform button, not in the editor.
 
 ## 0.9.1
 - WFRP4e 10.2: the HUD follows the Edition Manager's separate switches. Momentum in place of Advantage follows the Tests rule, Income and the career check use career paths only with the 5th edition Career Advancement (a character with a 4th edition career and an old career path no longer picks the wrong one), and the party frames hide Resolve when Resilience & Resolve is off. Worlds on WFRP4e 10.0–10.1 keep working as before.

@@ -87,7 +87,6 @@ export function buildCombatActions(env) {
   return out;
 }
 
-/** Umiejętności pogrupowane według cech, z liczbą kości. */
 /**
  * Pula kości testu umiejętności, jak w systemie (`{cecha}d10cs<={umiejętność}`):
  * rzucamy tyloma k10, ile wynosi cecha, a sukcesem jest każda kość z wynikiem nie większym niż umiejętność.
@@ -97,6 +96,16 @@ export function dicePool(env, dice, target) {
   return env.localize("WHB_TOW.DicePool").replace("{dice}", dice).replace("{target}", target);
 }
 
+/**
+ * Pula ataku bronią albo zdolnością, jak w oknie testu systemu: kości z cechy umiejętności, próg z umiejętności,
+ * chyba że zdolność ma własne (`attack.dice`, `attack.target`).
+ */
+function attackPool(actor, env, { skill: key, dice, target } = {}) {
+  const skill = actor?.system?.skills?.[key];
+  return dicePool(env, dice || actor?.system?.characteristics?.[skill?.characteristic]?.value, target || skill?.value);
+}
+
+/** Umiejętności pogrupowane według cech, z liczbą kości. */
 export function buildSkillGroups(actor, env) {
   const skills = actor?.system?.skills ?? {};
   const characteristics = actor?.system?.characteristics ?? {};
@@ -134,14 +143,17 @@ export function buildCombat(actor, env) {
   const weaponAction = (weapon) => {
     const system = weapon.system ?? {};
     const unloaded = system.requiresLoading && !system.isLoaded;
+    const pool = attackPool(actor, env, { skill: system.skill });
     return {
       name: weapon.name,
       img: weapon.img,
       value: towValue(TOW.weapon, weapon.uuid),
-      detail: String(system.damage?.value ?? ""),
+      // Przy nazwie pula kości jak przy umiejętnościach; Obrażenia są w podpowiedzi i w grupie Wyposażenie
+      detail: pool || String(system.damage?.value ?? ""),
       cssClass: unloaded ? "unaffordable" : "",
       tooltip: {
         details: [
+          tip(env, "Dice", pool),
           tip(env, "Damage", system.damage?.value),
           tip(env, "Range", weaponRange(env, system)),
           tip(env, "Skill", env.config?.skills?.[system.skill]),
@@ -163,21 +175,24 @@ export function buildCombat(actor, env) {
       detail: `${w.system.reload?.current ?? 0}/${w.system.reload?.value ?? 0}`,
       tooltip: { hint: hint(env, "Reload") }
     }));
-  const attacks = items(actor, "ability").filter((a) => a.system?.isAttack).map((ability) => ({
-    name: ability.name,
-    img: ability.img,
-    value: towValue(TOW.ability, ability.uuid),
-    detail: String(ability.system?.damage?.value ?? ""),
-    tooltip: {
-      details: [
-        tip(env, "Damage", ability.system?.damage?.value),
-        tip(env, "Dice", ability.system?.attack?.dice || undefined),
-        tip(env, "Traits", ability.system?.attack?.traits)
-      ],
-      text: description(ability),
-      hint: hint(env, "Attack")
-    }
-  }));
+  const attacks = items(actor, "ability").filter((a) => a.system?.isAttack).map((ability) => {
+    const pool = attackPool(actor, env, ability.system.attack);
+    return {
+      name: ability.name,
+      img: ability.img,
+      value: towValue(TOW.ability, ability.uuid),
+      detail: pool || String(ability.system.damage?.value ?? ""),
+      tooltip: {
+        details: [
+          tip(env, "Dice", pool || ability.system.attack?.dice || undefined),
+          tip(env, "Damage", ability.system.damage?.value),
+          tip(env, "Traits", ability.system.attack?.traits)
+        ],
+        text: description(ability),
+        hint: hint(env, "Attack")
+      }
+    };
+  });
   const armour = gear(actor, env, items(actor, "armour"));
   const armourAction = (piece) => ({
     name: piece.name,
@@ -401,22 +416,40 @@ export function buildStatus(actor, env) {
   return { fate: fateActions, conditions, wounds };
 }
 
+/** Umiejętności do wyboru w przedsięwzięciu: wskazane na stronie, a bez wskazania wszystkie (jak w systemie). */
+export function endeavourSkills(data, config) {
+  const all = Object.keys(config?.skills ?? {});
+  const options = all.filter((key) => data?.skillOptions?.includes(key));
+  return options.length ? options : all;
+}
+
+/** Co robi klik przedsięwzięcia: "test", "choose" (najpierw wybór umiejętności) albo "page" (skrypt, sam efekt, sam opis). */
+export function endeavourMode(data) {
+  if (data?.script) return "page";
+  if (data?.chooseSkill) return "choose";
+  return data?.test?.skill ? "test" : "page";
+}
+
 /**
- * Przedsięwzięcia między przygodami: strony dziennika z flagą systemu. Te z samym testem umiejętności
- * HUD wykonuje od razu dla tej postaci; skrypty i wybór umiejętności zostają na stronie przedsięwzięcia.
+ * Przedsięwzięcia między przygodami: strony dziennika z flagą systemu. Test HUD wykonuje od razu dla tej postaci,
+ * w razie potrzeby po wyborze umiejętności; skrypty i same efekty zostają na stronie przedsięwzięcia.
  */
 export function buildEndeavours(env) {
+  const skillName = (key) => env.localize(env.config?.skills?.[key] ?? key);
+  const hints = { test: "EndeavourTest", choose: "EndeavourChoose", page: "EndeavourPage" };
   return (env.endeavours ?? []).map((page) => {
     const data = page.flags?.whtow?.endeavour ?? {};
-    const direct = Boolean(data.test?.skill) && !data.script && !data.chooseSkill;
+    const mode = endeavourMode(data);
+    const limited = mode === "choose" && data.skillOptions?.some((key) => env.config?.skills?.[key]);
+    const test = mode === "test" ? skillName(data.test.skill) : limited ? endeavourSkills(data, env.config).map(skillName).join(" / ") : "";
     return {
       name: page.name,
       value: towValue(TOW.endeavour, page.uuid),
-      detail: direct ? env.config?.skills?.[data.test.skill] ?? data.test.skill : "",
+      detail: mode === "test" ? test : "",
       tooltip: {
-        details: [tip(env, "Test", direct ? env.config?.skills?.[data.test.skill] : undefined)],
+        details: [tip(env, "Test", test || undefined)],
         text: plain(page.text?.content),
-        hint: hint(env, direct ? "EndeavourTest" : "EndeavourPage")
+        hint: hint(env, hints[mode])
       }
     };
   });

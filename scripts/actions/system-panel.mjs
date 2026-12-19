@@ -114,3 +114,9 @@ export function equipmentActions(list, { isEquipped, value, detail = () => "", d
     tooltip: { details: details(item), hint }
   }));
 }
+
+/**
+ * Strona dziennika do czytania, w oknie dziennika: sama karta strony to u właściciela edytor,
+ * a przycisk wykonania przedsięwzięcia system dodaje tylko w widoku do czytania.
+ */
+export const openJournalPage = (page) => page?.parent?.sheet?.render(true, { pageId: page.id });

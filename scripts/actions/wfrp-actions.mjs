@@ -9,6 +9,7 @@ import { t, log } from "./constants.mjs";
 import { is5eCareers } from "./edition.mjs";
 import { careerCheck4e, careerCheck5e, careerCosts } from "./career-check.mjs";
 import { escapeHtml } from "./tooltip.mjs";
+import { openJournalPage } from "./system-panel.mjs";
 import { currentAdvantage, customAdvantageChatHtml, macroTrusted, spendAdvantage, useCustomAdvantage } from "./custom-advantage.mjs";
 import { getSetting } from "../bar/settings.mjs";
 
@@ -251,7 +252,7 @@ async function rest(actor) {
 
 /** Przedsięwzięcie: strona dziennika z przyciskiem „Perform Endeavour” systemu. */
 async function openEndeavour(_actor, action) {
-  return (await fromUuid(action.id))?.sheet?.render({ force: true });
+  return openJournalPage(await fromUuid(action.id));
 }
 
 /** Zebrane splatanie przepada (np. po rozproszeniu): zaklęcia 4e albo Wiatr 5e. */
