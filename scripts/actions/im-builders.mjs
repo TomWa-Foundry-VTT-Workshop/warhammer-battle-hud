@@ -4,7 +4,7 @@
  * `env`: { config (game.impmal.config), localize(key), statusEffects (CONFIG.statusEffects) }.
  * Akcja: { name, value ("typ|id|dodatek"), img?, detail?, tooltip ({ details, text, hint }), cssClass? }.
  */
-import { plain } from "./builders.mjs";
+import { conditionDescription, plain } from "./builders.mjs";
 import { equipmentActions, gearForUse } from "./system-panel.mjs";
 
 const PC_TYPES = ["character"];
@@ -269,7 +269,7 @@ export function buildStatus(actor, env) {
       value: imValue(IM.condition, status.id),
       detail: tier,
       cssClass: active ? "toggle active" : "toggle",
-      tooltip: { hint: hint(env, "Condition") }
+      tooltip: { text: conditionDescription(status.id, env, status), hint: hint(env, "Condition") }
     };
   });
   const injuries = [...items(actor, "injury"), ...items(actor, "critical")].map((item) => ({

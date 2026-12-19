@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { GROUP_IDS as G, buildConditions } from "../scripts/actions/builders.mjs";
+import { buildStatus as imStatus } from "../scripts/actions/im-builders.mjs";
+import { buildConditions as sbConditions } from "../scripts/actions/sb-builders.mjs";
+import { buildStatus as towStatus } from "../scripts/actions/tow-builders.mjs";
+import { buildStatus as wngStatus } from "../scripts/actions/wng-builders.mjs";
 import { GROUPS, LAYOUT } from "../scripts/actions/layout.mjs";
 import { testGroups } from "../scripts/tests/actions.mjs";
 import { testsFor } from "../scripts/tests/index.mjs";
@@ -44,6 +48,28 @@ describe("nazwy stanów", () => {
   it("opis bez tłumaczenia nie pokazuje surowego klucza", () => {
     const [besmirched] = buildConditions({}, { localize: (k) => k, conditionValue: () => 0, config: { conditions: {}, statusEffects: [{ id: "besmirched", name: "S.Besmirched", description: "WFRP4E.Conditions.besmirched" }] } });
     expect(besmirched.tooltip).toBeUndefined();
+  });
+
+  it("opis i nazwa już przetłumaczone w konfiguracji (tak robi system przy starcie) są pokazywane", () => {
+    const [bleeding] = buildConditions({}, { localize: (k) => k, conditionValue: () => 0, config: {
+      conditions: { bleeding: "Krwawienie" },
+      conditionDescriptions: { bleeding: "<p>Tracisz 1 Ranę na koniec Rundy.</p>" },
+      statusEffects: [{ id: "bleeding", name: "WFRP4E.ConditionName.Bleeding" }]
+    } });
+    expect(bleeding).toMatchObject({ name: "Krwawienie", tooltip: "Tracisz 1 Ranę na koniec Rundy." });
+  });
+
+  it("opis stanu trafia do podpowiedzi w każdym systemie, a surowy klucz w żadnym", () => {
+    const actor = { system: {}, itemTypes: {}, hasCondition: () => false };
+    const statusEffects = [{ id: "prone", name: "Prone" }, { id: "stunned", name: "Stunned", description: "Opis z efektu" }, { id: "blinded", name: "Blinded" }];
+    const env = { localize: (k) => k, statusEffects, config: { conditionDescriptions: { prone: "<p>Leżysz</p>", blinded: "SYS.Blinded.Desc" } } };
+    const texts = (list) => list.map((c) => c.tooltip.text);
+    const expected = ["Leżysz", "Opis z efektu", undefined];
+    expect(texts(imStatus(actor, env).conditions)).toEqual(expected);
+    expect(texts(sbConditions(actor, env))).toEqual(expected);
+    expect(texts(wngStatus(actor, env).conditions)).toEqual(expected);
+    const tow = { localize: (k) => k, config: { conditions: { prone: { name: "Prone", description: "<p>Leżysz</p>" } } } };
+    expect(texts(towStatus(actor, tow).conditions)).toEqual(["Leżysz"]);
   });
 
   it("stan z mapy nazw bez efektu w systemie nie dostaje przycisku (addCondition by go nie znalazł)", () => {

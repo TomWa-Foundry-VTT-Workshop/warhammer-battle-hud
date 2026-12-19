@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Conditions show what they do again. WFRP: the tooltip of a condition button lost its description in 0.8.6, because the HUD mistook the system's already translated text for a missing translation. Imperium Maledictum and Soulbound now show a condition's description too, when the system or a content module provides one.
+
 ## 0.9.1
 - WFRP4e 10.2: the HUD follows the Edition Manager's separate switches. Momentum in place of Advantage follows the Tests rule, Income and the career check use career paths only with the 5th edition Career Advancement (a character with a 4th edition career and an old career path no longer picks the wrong one), and the party frames hide Resolve when Resilience & Resolve is off. Worlds on WFRP4e 10.0–10.1 keep working as before.
 

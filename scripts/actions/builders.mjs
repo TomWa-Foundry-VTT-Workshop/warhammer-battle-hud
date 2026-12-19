@@ -51,6 +51,31 @@ export const plain = (html) => {
   return text.length > MAX_TOOLTIP ? `${text.slice(0, MAX_TOOLTIP - 1)}…` : text;
 };
 
+/** Klucz tłumaczenia, np. „WFRP4E.Conditions.Ablaze”: człony z kropkami, bez spacji. */
+const RAW_KEY = /^[\w-]+(\.[\w-]+)+$/;
+
+/**
+ * Tekst z klucza albo gotowy tekst; "" dla klucza bez tłumaczenia. Systemy tłumaczą część konfiguracji w miejscu
+ * (WFRP: `conditions`, `conditionDescriptions`), więc tekst niezmieniony przez localize nie musi być kluczem.
+ */
+export function localizedText(source, env) {
+  const text = source ? String(env.localize(source) ?? "") : "";
+  return RAW_KEY.test(text) ? "" : text;
+}
+
+/**
+ * Opis stanu do podpowiedzi, wspólny dla systemów: z `conditionDescriptions` konfiguracji, a gdy go tam nie ma, z efektu.
+ * Treść zasad dostarczają moduły podstawowe systemów; bez nich opis jest pusty.
+ */
+export function conditionDescription(ids, env, status) {
+  const descriptions = env.config?.conditionDescriptions ?? {};
+  for (const source of [...[ids].flat().map((id) => descriptions[id]), status?.description]) {
+    const text = plain(localizedText(source, env));
+    if (text) return text;
+  }
+  return undefined;
+}
+
 /** Wiersz statystyk podpowiedzi; puste wartości pomija tooltip.mjs. */
 const tip = (env, key, value) => ({ label: (env.localize ?? String)(`WFRP4E_HUD.Tip.${key}`), value });
 
@@ -391,8 +416,8 @@ export function buildManualEffects(effects) {
 /** Nazwa stanu; system nie ma tłumaczenia dla każdego z nich, a surowego klucza nie pokazujemy. */
 function conditionName(key, label, status, env) {
   for (const source of [label, status?.name]) {
-    const text = source ? env.localize(source) : source;
-    if (text && text !== source) return text;
+    const text = localizedText(source, env);
+    if (text) return text;
   }
   return key.charAt(0).toUpperCase() + key.slice(1);
 }
@@ -423,10 +448,6 @@ export function buildConditions(actor, env) {
     const status = effects.find((s) => s.id === key);
     // „Dead” ma w mapie nazwę „Defeated”; przycisk nosi nazwę efektu z systemu
     const label = nameKey === key ? names[nameKey] : undefined;
-    const descriptions = env.config?.conditionDescriptions ?? {};
-    // Opis bez tłumaczenia (np. Besmirched w 5e, którego system nie opisuje) nie może pokazywać surowego klucza
-    const descriptionKey = descriptions[key] ?? descriptions[nameKey] ?? status?.description ?? "";
-    const description = descriptionKey ? env.localize(descriptionKey) : "";
     return {
       id: `${T.condition}-${key}`,
       name: conditionName(key, label, status, env),
@@ -434,7 +455,7 @@ export function buildConditions(actor, env) {
       encodedValue: encodeAction(T.condition, key),
       cssClass: value ? "toggle active" : "toggle",
       info1: value && numbered.has(key) ? { text: String(value) } : undefined,
-      tooltip: description && description !== descriptionKey ? plain(description) || undefined : undefined
+      tooltip: conditionDescription([key, nameKey], env, status)
     };
   });
 }

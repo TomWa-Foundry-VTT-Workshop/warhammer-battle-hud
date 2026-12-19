@@ -4,7 +4,7 @@
  * `env`: { config (game.oldworld.config), localize(key), isGM }.
  * Akcja: { name, value ("typ|id|dodatek"), img?, detail?, tooltip ({ details, text, hint }), cssClass? }.
  */
-import { plain } from "./builders.mjs";
+import { conditionDescription, plain } from "./builders.mjs";
 import { equipmentActions, gearForUse } from "./system-panel.mjs";
 import { equippableGrimoires, towIsEquipped } from "../grimoire-equipment.mjs";
 
@@ -379,7 +379,7 @@ export function buildStatus(actor, env) {
       img: condition.img,
       value: towValue(TOW.condition, key),
       cssClass: active ? "toggle active" : "toggle",
-      tooltip: { text: plain(condition.description), hint: hint(env, "Condition") }
+      tooltip: { text: conditionDescription(key, env, condition), hint: hint(env, "Condition") }
     };
   });
   const wounds = items(actor, "wound").map((wound) => ({
