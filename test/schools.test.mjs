@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import * as B from "../scripts/actions/builders.mjs";
-import { autoColumns, groupBySchool } from "../scripts/actions/system-panel.mjs";
+import { groupBySchool } from "../scripts/actions/system-panel.mjs";
+import { autoColumns } from "../scripts/actions/visibility.mjs";
 import { towPanel } from "../scripts/actions/tow.mjs";
 
 const spell = (id, name, lore, cn = 4) => ({ id, name, type: "spell", system: { lore: { value: lore }, cn: { value: cn } } });

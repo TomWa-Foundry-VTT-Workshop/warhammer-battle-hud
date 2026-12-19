@@ -11,6 +11,17 @@
     "Advantage": "Przewaga",
     "AdvantageHint": "Klik: +1 Przewagi. Prawy klik: −1.",
     "Drag": "Przeciągnij HUD z dowolnego miejsca, aby go przesunąć. Podwójny klik: powrót nad pasek makr.",
+    "Visibility": {
+      "Title": "Widoczność części HUD-a",
+      "MenuLabel": "Wybierz",
+      "MenuHint": "Wybierz elementy, zakładki i grupy HUD-a, które chcesz widzieć, np. ukryj zakładkę Poza walką. Tylko dla tego użytkownika.",
+      "Hint": "Odznaczone części znikają z Twojego HUD-a. Innych graczy to nie dotyczy, a nowe części z kolejnych wersji są na początku widoczne.",
+      "Elements": "Elementy",
+      "Tabs": "Panel akcji: zakładki i ich grupy",
+      "ShowAll": "Pokaż wszystkie zakładki",
+      "Save": "Zapisz",
+      "Reload": "Testy na Token HUD zmienią się po odświeżeniu strony (F5)."
+    },
     "Settings": {
       "ShowAdvantageName": "Pokazuj duży licznik walki",
       "ShowAdvantageHint": "Duży licznik z przodu HUD-a: Przewaga w WFRP (Impet przy zasadach 5. edycji), Przewaga drużyny w Imperium Maledictum, Chwała w Wrath & Glory i Ogień Duszy w Soulbound. Zmienia go MG: klik dodaje punkt, prawy klik odejmuje. Gracze tylko go widzą.",
@@ -415,7 +426,8 @@
       "FateRefresh": "Klik: odnów Los do maksimum",
       "Condition": "Klik: dodaj lub zdejmij · Prawy klik: zdejmij",
       "Wound": "Klik: opatrzona lub nie · Prawy klik: karta rany",
-      "EndeavourTest": "Klik: test przedsięwzięcia dla tej postaci",
+      "EndeavourTest": "Klik: test przedsięwzięcia dla tej postaci · Prawy klik: otwórz jego stronę",
+      "EndeavourChoose": "Klik: wybierz umiejętność i rzuć test przedsięwzięcia dla tej postaci · Prawy klik: otwórz jego stronę",
       "EndeavourPage": "Klik: otwórz przedsięwzięcie (na jego stronie jest przycisk wykonania)",
       "Defending": "Klik: przestań się bronić przed tym atakiem",
       "Equip": "Klik: załóż albo odłóż · Prawy klik: otwórz przedmiot",
@@ -423,6 +435,7 @@
       "MountItem": "Klik: użyj z wierzchowcem · Prawy klik: otwórz przedmiot",
       "WoundAdd": "Klik: dodaj ranę i ją otwórz"
     },
+    "ChooseSkill": "Wybierz umiejętność",
     "DicePool": "{dice}k/{target}",
     "DicePoolRule": "Rzucasz tyloma k10, ile wynosi cecha; każda kość z wynikiem nie większym niż umiejętność to sukces.",
     "Speed": "Szybkość",

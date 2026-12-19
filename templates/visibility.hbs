@@ -1,0 +1,24 @@
+<section class="whb-visibility-parts">
+  <p class="hint">{{localize "WHAMMO.Visibility.Hint"}}</p>
+  <fieldset>
+    <legend>{{localize "WHAMMO.Visibility.Elements"}}</legend>
+    {{#each elements}}
+    <label data-tooltip="{{hint}}"><input type="checkbox" name="{{name}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+    {{/each}}
+  </fieldset>
+  {{#if tabs.length}}
+  <fieldset>
+    <legend>{{localize "WHAMMO.Visibility.Tabs"}}</legend>
+    <div class="whb-visibility-tabs">
+      {{#each tabs}}
+      <div class="whb-visibility-tab">
+        <label class="whb-visibility-name"><input type="checkbox" name="{{name}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+        {{#each groups}}
+        <label class="whb-visibility-group"><input type="checkbox" name="{{name}}" {{#if checked}}checked{{/if}}> <span>{{label}}</span></label>
+        {{/each}}
+      </div>
+      {{/each}}
+    </div>
+  </fieldset>
+  {{/if}}
+</section>

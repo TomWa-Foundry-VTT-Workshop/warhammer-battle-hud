@@ -4,7 +4,7 @@
  * `env`: { config (game.aos.config), localize(key), statusEffects (CONFIG.statusEffects) }.
  * Pula kości testu to wartość atrybutu + wyszkolenie umiejętności; skupienie pozwala potem podbijać wyniki.
  */
-import { plain } from "./builders.mjs";
+import { conditionDescription, plain } from "./builders.mjs";
 import { equipmentActions, gearForUse, panelValue as v } from "./system-panel.mjs";
 
 /** Typy postaci graczy – reguła „tylko założone” w Walce. */
@@ -175,7 +175,7 @@ export function buildConditions(actor, env) {
       img: status.img,
       value: v(SB.condition, status.id),
       cssClass: active ? "toggle active" : "toggle",
-      tooltip: { hint: hint(env, "Condition") }
+      tooltip: { text: conditionDescription(status.id, env, status), hint: hint(env, "Condition") }
     };
   });
 }

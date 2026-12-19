@@ -1,7 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import * as B from "../scripts/actions/builders.mjs";
 import { resolveIntent } from "../scripts/actions/intent.mjs";
 import * as TOW from "../scripts/actions/tow-builders.mjs";
+import { performEndeavour } from "../scripts/actions/tow.mjs";
 import * as WNG from "../scripts/actions/wng-builders.mjs";
 
 const env = { localize: (key) => key, config: {}, edition: "4e" };
@@ -62,13 +63,58 @@ describe("WFRP: splatanie", () => {
 });
 
 describe("The Old World: przedsięwzięcia", () => {
-  it("z samym testem wykonywane od razu, ze skryptem albo wyborem – przez stronę", () => {
+  const config = { skills: { charm: "Charm", awareness: "Awareness", stealth: "Stealth" } };
+  const page = (uuid, endeavour) => ({ uuid, name: uuid, flags: { whtow: { endeavour } } });
+
+  it("test od razu, wybór umiejętności oknem, skrypt i sam efekt przez stronę", () => {
     const pages = [
-      { uuid: "u1", name: "Carouse", flags: { whtow: { endeavour: { test: { skill: "charm" } } } } },
-      { uuid: "u2", name: "Study", flags: { whtow: { endeavour: { chooseSkill: true } } } }
+      page("u1", { test: { skill: "charm" } }),
+      page("u2", { chooseSkill: true, skillOptions: ["stealth", "awareness"] }),
+      page("u3", { chooseSkill: true }),
+      page("u4", { test: { skill: "charm" }, script: "return 1" }),
+      page("u5", { effect: {} })
     ];
-    const actions = TOW.buildEndeavours({ localize: (k) => k, config: { skills: { charm: "Charm" } }, endeavours: pages });
-    expect(actions.map((a) => [a.value, a.detail, a.tooltip.hint])).toEqual([["endeavour|u1", "Charm", "WHB_TOW.Hint.EndeavourTest"], ["endeavour|u2", "", "WHB_TOW.Hint.EndeavourPage"]]);
+    const actions = TOW.buildEndeavours({ localize: (k) => k, config, endeavours: pages });
+    expect(actions.map((a) => [a.value, a.detail, a.tooltip.details[0].value, a.tooltip.hint.split(".").at(-1)])).toEqual([
+      ["endeavour|u1", "Charm", "Charm", "EndeavourTest"],
+      ["endeavour|u2", "", "Awareness / Stealth", "EndeavourChoose"],
+      ["endeavour|u3", "", undefined, "EndeavourChoose"],
+      ["endeavour|u4", "", undefined, "EndeavourPage"],
+      ["endeavour|u5", "", undefined, "EndeavourPage"]
+    ]);
+  });
+
+  it("do wyboru tylko umiejętności ze strony, a bez wskazania wszystkie", () => {
+    expect(TOW.endeavourSkills({ skillOptions: ["stealth", "awareness", ""] }, config)).toEqual(["awareness", "stealth"]);
+    expect(TOW.endeavourSkills({ skillOptions: [] }, config)).toEqual(["charm", "awareness", "stealth"]);
+  });
+
+  describe("kliknięcie", () => {
+    const rolled = [];
+    const opened = [];
+    const actor = { setupSkillTest: async (skill, context) => (rolled.push([skill, context.endeavour]), { succeeded: false }) };
+    const run = async (endeavour, choice, right = false) => {
+      rolled.length = opened.length = 0;
+      const doc = { id: "p1", name: "Lay Low", getFlag: () => endeavour, parent: { sheet: { render: (_force, options) => opened.push(options) } } };
+      const asked = [];
+      vi.stubGlobal("fromUuid", async () => doc);
+      vi.stubGlobal("game", { oldworld: { config }, i18n: { localize: (k) => k } });
+      vi.stubGlobal("warhammer", { apps: { ItemDialog: { create: async (items) => (asked.push(items.map((i) => i.id)), choice ? [{ id: choice }] : []) } } });
+      await performEndeavour(actor, "x", { right });
+      return { asked, rolled: [...rolled], opened: [...opened] };
+    };
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("wybór umiejętności, potem jej test liczony do rozwoju", async () => {
+      expect(await run({ key: "layLow", chooseSkill: true, skillOptions: ["awareness", "stealth"] }, "stealth")).toEqual({ asked: [["awareness", "stealth"]], rolled: [["stealth", "layLow"]], opened: [] });
+    });
+    it("zamknięcie okna wyboru niczego nie rzuca", async () => {
+      expect(await run({ chooseSkill: true }, null)).toMatchObject({ rolled: [], opened: [] });
+    });
+    it("skrypt i prawy klik otwierają stronę w dzienniku, nie w edytorze", async () => {
+      expect(await run({ script: "x" })).toEqual({ asked: [], rolled: [], opened: [{ pageId: "p1" }] });
+      expect(await run({ test: { skill: "charm" } }, null, true)).toEqual({ asked: [], rolled: [], opened: [{ pageId: "p1" }] });
+    });
   });
 });
 

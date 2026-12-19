@@ -10,13 +10,14 @@ const ITEM_BACKED = new Set([WNG.weapon, WNG.armour, WNG.power, WNG.ability, WNG
 
 const env = () => ({ config: game.wng?.config ?? {}, localize: (key) => game.i18n.localize(key), statusEffects: CONFIG.statusEffects, onlyEquipped: game.settings.get("warhammer-battle-hud", "actionsOnlyEquipped") });
 const label = (key) => game.i18n.localize(`WHB_WNG.${key}`);
-const group = (key, actions) => ({ label: label(`Groups.${key}`), actions });
+const group = (key, actions) => ({ key, label: label(`Groups.${key}`), actions });
 
-export function wngPanel(actor, e = env()) {
+/** Zakładki ze wszystkimi grupami, także pustymi. */
+export function wngTabs(actor, e = env()) {
   const combat = B.buildCombat(actor, e);
   const abilities = B.buildAbilities(actor, e);
   const status = B.buildStatus(actor, e);
-  return finishPanel([
+  return [
     { id: "combat", groups: [group("Melee", combat.melee), group("Ranged", combat.ranged), group("Tests", combat.tests), group("Armour", combat.armour), group("Equipment", B.buildEquipment(actor, e))] },
     { id: "attributes", groups: [group("Attributes", B.buildAttributes(actor, e))] },
     { id: "skills", columns: 4, groups: B.buildSkillGroups(actor, e) },
@@ -24,8 +25,11 @@ export function wngPanel(actor, e = env()) {
     { id: "abilities", groups: [group("Abilities", abilities.abilities), group("Talents", abilities.talents), group("Keywords", abilities.keywords)] },
     { id: "status", groups: [group("Resources", status.resources), group("Conditions", status.conditions), group("Injuries", status.injuries)] },
     { id: "downtime", groups: [group("Social", status.social)] }
-  ], label);
+  ];
 }
+
+/** Zakładki do pokazania: puste grupy i zakładki znikają. */
+export const wngPanel = (actor, e = env()) => finishPanel(wngTabs(actor, e), label);
 
 async function perform(actor, { type, id }, mods, settings) {
   if (mods.right && ITEM_BACKED.has(type)) return actor.items.get(id)?.sheet?.render({ force: true });
@@ -58,4 +62,4 @@ async function perform(actor, { type, id }, mods, settings) {
   }
 }
 
-export const wngActions = (getSetting) => systemActions(getSetting, { panel: wngPanel, types: WNG, perform, name: "Wrath & Glory" });
+export const wngActions = (getSetting) => systemActions(getSetting, { tabs: wngTabs, label, types: WNG, perform, name: "Wrath & Glory" });

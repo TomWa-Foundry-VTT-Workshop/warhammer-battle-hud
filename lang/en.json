@@ -11,6 +11,17 @@
     "Advantage": "Advantage",
     "AdvantageHint": "Click: +1 Advantage. Right-click: −1.",
     "Drag": "Drag the HUD from anywhere to move it. Double-click: back above the hotbar.",
+    "Visibility": {
+      "Title": "Show or hide parts of the HUD",
+      "MenuLabel": "Choose",
+      "MenuHint": "Pick the elements, tabs and groups of the HUD you want to see, for example hide Downtime. For this user only.",
+      "Hint": "Unticked parts disappear from your HUD. Nobody else is affected, and new parts added in later versions start visible.",
+      "Elements": "Elements",
+      "Tabs": "Action panel: tabs and their groups",
+      "ShowAll": "Show all tabs",
+      "Save": "Save",
+      "Reload": "The token HUD tests change after a reload (F5)."
+    },
     "Settings": {
       "ShowAdvantageName": "Show the big combat counter",
       "ShowAdvantageHint": "A large counter at the front of the HUD: Advantage in WFRP (Momentum with the 5th edition rules), the party's Superiority in Imperium Maledictum, Glory in Wrath & Glory and Soulfire in Soulbound. The GM changes it: click adds one, right-click removes one. Players only see it.",
@@ -415,7 +426,8 @@
       "FateRefresh": "Click: restore Fate to its maximum",
       "Condition": "Click: add or remove · Right-click: remove",
       "Wound": "Click: mark as treated or untreated · Right-click: open the wound",
-      "EndeavourTest": "Click: the endeavour's test for this character",
+      "EndeavourTest": "Click: the endeavour's test for this character · Right-click: open its page",
+      "EndeavourChoose": "Click: choose a skill and roll the endeavour's test for this character · Right-click: open its page",
       "EndeavourPage": "Click: open the endeavour (its page has the Perform button)",
       "Defending": "Click: stop defending against this attack",
       "Equip": "Click: equip or put away · Right-click: open the item",
@@ -423,6 +435,7 @@
       "MountItem": "Click: use with the mount · Right-click: open the item",
       "WoundAdd": "Click: add a wound and open it"
     },
+    "ChooseSkill": "Choose a skill",
     "DicePool": "{dice}d/{target}",
     "DicePoolRule": "Roll as many d10 as the characteristic; every die at or under the skill is a success.",
     "Speed": "Speed",

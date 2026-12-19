@@ -3,7 +3,7 @@
  * (te same metody, których używa karta postaci).
  */
 import * as B from "./tow-builders.mjs";
-import { finishPanel, groupBySchool, systemActions, testContext } from "./system-panel.mjs";
+import { finishPanel, groupBySchool, openJournalPage, systemActions, testContext } from "./system-panel.mjs";
 import { setTowEquipped } from "../grimoire-equipment.mjs";
 
 const TOW = B.TOW;
@@ -20,18 +20,18 @@ const env = () => ({
 });
 
 const label = (key) => game.i18n.localize(`WHB_TOW.${key}`);
-const group = (key, actions) => ({ label: label(`Groups.${key}`), actions });
+const group = (key, actions) => ({ key, label: label(`Groups.${key}`), actions });
 
-/** Zakładki z grupami; puste grupy i zakładki znikają. */
-export function towPanel(actor, e = env()) {
+/** Zakładki ze wszystkimi grupami, także pustymi. */
+export function towTabs(actor, e = env()) {
   const combat = B.buildCombat(actor, e);
   const magic = B.buildMagic(actor, e);
   const usable = B.buildUsable(actor, e);
   const status = B.buildStatus(actor, e);
   const stats = B.combatStats(actor, e);
   // Szybkość i Wytrzymałość w nagłówkach grup, jak pola nad listami na karcie
-  const titled = (key, extraKey, value, actions) => ({ label: value === undefined ? label(`Groups.${key}`) : `${label(`Groups.${key}`)} · ${label(extraKey)} ${value}`, actions });
-  const tabs = [
+  const titled = (key, extraKey, value, actions) => ({ key, label: value === undefined ? label(`Groups.${key}`) : `${label(`Groups.${key}`)} · ${label(extraKey)} ${value}`, actions });
+  return [
     {
       id: "combat",
       groups: [
@@ -66,20 +66,33 @@ export function towPanel(actor, e = env()) {
     { id: "status", groups: [group("Fate", status.fate), group("Conditions", status.conditions), group("Wounds", status.wounds)] },
     { id: "downtime", groups: [group("Endeavours", B.buildEndeavours(e))] }
   ];
-  return finishPanel(tabs, label);
 }
+
+/** Zakładki do pokazania: puste grupy i zakładki znikają. */
+export const towPanel = (actor, e = env()) => finishPanel(towTabs(actor, e), label);
 
 async function openSheet(uuid) {
   const doc = await fromUuid(uuid);
   return doc?.sheet?.render({ force: true });
 }
 
-/** Przedsięwzięcie z samym testem: jak przycisk na stronie, ale dla postaci z HUD-a; reszta otwiera stronę. */
-async function performEndeavour(actor, uuid) {
+/** Wybór umiejętności oknem systemu (jak przy akcji Pomoc); zamknięcie okna niczego nie rzuca. */
+async function chooseEndeavourSkill(page, data) {
+  const config = game.oldworld.config;
+  const items = B.endeavourSkills(data, config).map((id) => ({ id, name: game.i18n.localize(config.skills[id]) }));
+  const [choice] = await warhammer.apps.ItemDialog.create(items, 1, { title: page.name, text: label("ChooseSkill"), defaultValue: data.test?.skill, resolveClose: true });
+  return choice?.id;
+}
+
+/** Przedsięwzięcie z testem: jak przycisk na stronie, ale dla postaci z HUD-a; prawy klik i reszta otwierają stronę. */
+export async function performEndeavour(actor, uuid, mods) {
   const page = await fromUuid(uuid);
   const data = page?.getFlag("whtow", "endeavour") ?? {};
-  if (!data.test?.skill || data.script || data.chooseSkill) return page?.sheet?.render({ force: true });
-  const test = await actor.setupSkillTest(data.test.skill, { endeavour: data.key || true, appendTitle: ` - ${page.name}` });
+  const mode = B.endeavourMode(data);
+  if (mods.right || mode === "page") return openJournalPage(page);
+  const skill = mode === "choose" ? await chooseEndeavourSkill(page, data) : data.test.skill;
+  if (!skill) return;
+  const test = await actor.setupSkillTest(skill, { endeavour: data.key || true, appendTitle: ` - ${page.name}` });
   if (test?.succeeded && data.effect) await actor.createEmbeddedDocuments("ActiveEffect", [data.effect]);
   return test;
 }
@@ -142,7 +155,7 @@ async function perform(actor, { type, id, extra }, mods, settings) {
       await actor.update({ "system.fate.current": max });
       return ChatMessage.create({ content: game.i18n.format("WHB_TOW.FateRestored", { max }), speaker: { alias: actor.name }, flavor: game.i18n.localize("WHB_TOW.Fate") });
     }
-    case TOW.endeavour: return performEndeavour(actor, id);
+    case TOW.endeavour: return performEndeavour(actor, id, mods);
     case TOW.woundAdd: return addWound(actor);
     case TOW.equip: {
       const item = await fromUuid(id);
@@ -164,4 +177,4 @@ async function perform(actor, { type, id, extra }, mods, settings) {
   }
 }
 
-export const towActions = (getSetting) => systemActions(getSetting, { panel: towPanel, types: TOW, perform, name: "The Old World" });
+export const towActions = (getSetting) => systemActions(getSetting, { tabs: towTabs, label, types: TOW, perform, name: "The Old World" });

@@ -7,7 +7,7 @@ import { getEdition, is5eCareers } from "./edition.mjs";
 import { resolveIntent } from "./intent.mjs";
 import { GROUPS, LAYOUT } from "./layout.mjs";
 import { performAction } from "./wfrp-actions.mjs";
-import { autoColumns } from "./system-panel.mjs";
+import { applyHidden, autoColumns, catalogOf } from "./visibility.mjs";
 import { tooltipHtml } from "./tooltip.mjs";
 import { ACTION_TYPES as T } from "./encoding.mjs";
 import { hasSetting } from "../bar/settings.mjs";
@@ -79,6 +79,22 @@ function hintFor(action, env) {
   return key ? env.localize(`WFRP4E_HUD.Hint.${key}`) : "";
 }
 
+const layoutFor = (edition = "4e") => LAYOUT.filter((tab) => !tab.edition || tab.edition === edition);
+
+/** Czy grupa w ogóle może się pojawić: rozkazy szajki tylko z modułem Underworld, w zakładce właściwej dla edycji. */
+function groupAvailable(key, env) {
+  if (key === G.gangOrders) return Boolean(env.gangOrders) && env.edition !== "5e";
+  if (key === G.gangOrdersCombat) return Boolean(env.gangOrders) && env.edition === "5e";
+  return true;
+}
+
+/** Zakładki i grupy do okna „Widoczność HUD-a”, bez grup z modułów, których świat nie ma. */
+export const wfrpCatalog = (env) => catalogOf(
+  layoutFor(env.edition).map((tab) => ({ ...tab, groups: tab.groups.filter((key) => groupAvailable(key, env)).map((key) => ({ key })) })),
+  (id) => env.localize(LAYOUT.find((tab) => tab.id === id).name),
+  (key) => env.localize(GROUPS[key])
+);
+
 /** Zakładki z co najmniej jedną akcją, z grupami do pokazania. */
 export function buildPanel(actor, env) {
   const byGroup = actionsByGroup(actor, env);
@@ -104,10 +120,10 @@ export function buildPanel(actor, env) {
     skills: () => (FULL_ACTORS.includes(actor.type) ? B.buildSkillGroups(actor, env) : []),
     magic: () => (FULL_ACTORS.includes(actor.type) ? B.buildSpellGroups(actor, env) : [])
   };
-  return LAYOUT.filter((tab) => !tab.edition || tab.edition === (env.edition ?? "4e")).map((tab) => {
+  return layoutFor(env.edition).map((tab) => {
     const fixed = tab.groups
       .filter((id) => byGroup[id]?.length)
-      .map((id) => ({ label: env.localize(GROUPS[id]), actions: byGroup[id].map(view) }));
+      .map((id) => ({ key: id, label: env.localize(GROUPS[id]), actions: byGroup[id].map(view) }));
     const generated = (tab.dynamic ? dynamic[tab.dynamic]() : []).map((group) => ({ label: group.label, actions: group.actions.map(view) }));
     // Zakładka z grupami stałymi i generowanymi (Magia: utrata splecionej mocy, potem szkoły)
     const groups = [...fixed, ...generated];
@@ -132,15 +148,16 @@ export function wfrpActions(getSetting) {
     // Przedsięwzięcia: strony dziennika świata z flagą systemu (np. z dodatków z zasadami 5e)
     endeavours: game.journal.contents.flatMap((j) => j.pages.contents).filter((p) => p.getFlag("wfrp4e", "endeavour") && p.testUserPermission(game.user, "OBSERVER")),
     // Rozkazy szajki z Underworld (starsze wersje modułu nie mają tego API)
-    gangOrders: (actor) => (typeof game.underworld?.tacticalOrders === "function" ? game.underworld.tacticalOrders(actor) : []),
+    gangOrders: typeof game.underworld?.tacticalOrders === "function" ? (actor) => game.underworld.tacticalOrders(actor) : undefined,
     conditionValue: (actor, key) => {
       const effect = actor.hasCondition?.(key);
       return effect ? (effect.conditionValue ?? 1) : 0;
     },
     customAdvantageActions: hasSetting("advantageActions") ? getSetting("advantageActions") : []
   });
-  const panel = (actor) => buildPanel(actor, env());
+  const panel = (actor) => applyHidden(buildPanel(actor, env()), getSetting("hiddenParts"));
   return {
+    catalog: () => wfrpCatalog(env()),
     tabs: (actor) => panel(actor).map(({ id, label, columns }) => ({ id, label, columns })),
     groups: (actor, tabId) => panel(actor).find((tab) => tab.id === tabId)?.groups ?? [],
     async perform(actor, value, mods) {

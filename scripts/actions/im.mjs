@@ -19,15 +19,15 @@ const env = () => ({
 });
 
 const label = (key) => game.i18n.localize(`WHB_IM.${key}`);
-const group = (key, actions) => ({ label: label(`Groups.${key}`), actions });
+const group = (key, actions) => ({ key, label: label(`Groups.${key}`), actions });
 
-/** Zakładki z grupami; puste grupy i zakładki znikają. */
-export function imPanel(actor, e = env()) {
+/** Zakładki ze wszystkimi grupami, także pustymi. */
+export function imTabs(actor, e = env()) {
   const combat = B.buildCombat(actor, e);
   const psychic = B.buildPsychic(actor, e);
   const talents = B.buildTalents(actor, e);
   const status = B.buildStatus(actor, e);
-  const tabs = [
+  return [
     { id: "combat", groups: [group("Actions", B.buildActions(e)), group("Melee", combat.melee), group("Ranged", combat.ranged), group("Reload", combat.reload), group("Defence", combat.defence), group("Traits", combat.traits), group("Protection", combat.protection), group("Equipment", B.buildEquipment(actor, e))] },
     { id: "characteristics", groups: [group("Characteristics", B.buildCharacteristics(actor, e))] },
     { id: "skills", columns: 4, groups: B.buildSkillGroups(actor, e) },
@@ -46,8 +46,10 @@ export function imPanel(actor, e = env()) {
     { id: "talents", groups: [group("Talents", talents.talents), group("Traits", talents.traits), group("Corruption", talents.corruption)] },
     { id: "status", groups: [group("Fate", status.fate), group("Conditions", status.conditions), group("Injuries", status.injuries)] }
   ];
-  return finishPanel(tabs, label);
 }
+
+/** Zakładki do pokazania: puste grupy i zakładki znikają. */
+export const imPanel = (actor, e = env()) => finishPanel(imTabs(actor, e), label);
 
 async function perform(actor, { type, id, extra }, mods, settings) {
   if (mods.right && ITEM_BACKED.has(type)) return actor.items.get(id)?.sheet?.render({ force: true });
@@ -95,4 +97,4 @@ async function perform(actor, { type, id, extra }, mods, settings) {
   }
 }
 
-export const imActions = (getSetting) => systemActions(getSetting, { panel: imPanel, types: IM, perform, name: "Imperium Maledictum" });
+export const imActions = (getSetting) => systemActions(getSetting, { tabs: imTabs, label, types: IM, perform, name: "Imperium Maledictum" });

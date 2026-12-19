@@ -3,7 +3,7 @@
  *
  * `env`: { config (game.wng.config), localize(key), statusEffects (CONFIG.statusEffects) }.
  */
-import { plain } from "./builders.mjs";
+import { conditionDescription, plain } from "./builders.mjs";
 import { equipmentActions, gearForUse, panelValue as v } from "./system-panel.mjs";
 
 /** Typy postaci graczy (Agent) – reguła „tylko założone” w Walce. */
@@ -199,7 +199,7 @@ export function buildStatus(actor, env) {
       img: status.img,
       value: v(WNG.condition, status.id),
       cssClass: active ? "toggle active" : "toggle",
-      tooltip: { text: plain(env.localize(env.config?.conditionDescriptions?.[status.id] ?? "")), hint: hint(env, "Condition") }
+      tooltip: { text: conditionDescription(status.id, env, status), hint: hint(env, "Condition") }
     };
   });
   const injuries = [...items(actor, "memorableInjury"), ...items(actor, "traumaticInjury"), ...items(actor, "mutation")].map((item) => ({
